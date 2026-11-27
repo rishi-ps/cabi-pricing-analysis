@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fare Check | Did Capital Bikeshare's price rise pay off?</title>
+<meta name="description" content="Capital Bikeshare's August 2025 price rise, measured from 12.8 million trips: ride revenue up about 60% with 13% fewer rides.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1b2d'/%3E%3Ccircle cx='16' cy='16' r='8' fill='white' stroke='%2300a05a' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400..900;1,700..900&family=Overpass+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --page: #eef1f4; --surface: #ffffff; --ink: #0f1b2d; --ink-2: #4d5a6b;
+  --hair: #d8dee6; --hair-strong: #b9c3cf; --grid: #e4e9ef; --axis: #a7b1bd; --shade: rgba(0,160,90,.07);
+  --accent: #00a05a; --accent-ink: #00804a; --accent-wash: #e1f4ea; --on-accent: #ffffff; --link: #0062b8;
+  --green: #00a05a; --blue: #0072ce; --orange: #f39a00; --red: #e03c31; --gray: #7f8a97;
+  --c1: #00a05a; --c2: #0072ce; --c3: #f39a00; --ref: #a2acb8; --muted-mark: #c3cad3;
+  --up: #00a05a; --down: #e03c31;
+  --band: #0f1b2d; --band-ink: #ffffff; --band-ink-2: #a9b6c7; --band-hair: #26364d;
+  --tip-bg: #0f1b2d; --tip-ink: #ffffff;
+  --sans: "Overpass", system-ui, sans-serif; --mono: "Overpass Mono", ui-monospace, monospace; --serif: var(--sans);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b121c; --surface: #131d2a; --ink: #e9eef4; --ink-2: #9fadbd;
+  --hair: #223044; --hair-strong: #33445c; --grid: #1d2a3b; --axis: #3f5068; --shade: rgba(41,204,128,.09);
+  --accent: #29cc80; --accent-ink: #4fdc99; --accent-wash: #0f2e22; --on-accent: #06120c; --link: #6cb2ff;
+  --green: #29cc80; --blue: #3d9bff; --orange: #ffb22e; --red: #ff6a5c; --gray: #8795a6;
+  --c1: #29cc80; --c2: #3d9bff; --c3: #ffb22e; --ref: #6d7b8c; --muted-mark: #3c4a5c;
+  --up: #29cc80; --down: #ff6a5c;
+  --band: #060b12; --band-ink: #e9eef4; --band-ink-2: #8d9bad; --band-hair: #1b2738;
+  --tip-bg: #e9eef4; --tip-ink: #0b121c;
+}
+/* Shared dashboard styles. Each page sets its own theme variables in :root. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--link); }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--surface); padding: 8px 12px; z-index: 10; }
+.skip:focus { left: 8px; }
+
+/* Top bar */
+.topbar { border-bottom: 1px solid var(--hair); background: var(--surface); }
+.topbar .wrap { display: flex; align-items: center; gap: 16px; min-height: 56px; flex-wrap: wrap; }
+.brand { font-weight: 650; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; color: var(--on-accent); }
+.brand-mark svg { width: 16px; height: 16px; }
+.topbar nav { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--hair-strong); border-radius: 10px; background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 15px; font-weight: 550; text-decoration: none; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn svg { width: 18px; height: 18px; }
+.icon-btn { width: 40px; padding: 0; justify-content: center; }
+
+/* Hero */
+.hero { padding: 44px 0 28px; }
+.eyebrow { font-size: 14px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); margin: 0 0 10px; }
+.hero h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.015em; max-width: 22ch; }
+.hero .lede { font-size: clamp(17px, 1.6vw, 19px); color: var(--ink-2); max-width: 66ch; margin: 0; }
+.kpis { display: grid; grid-template-columns: 1.35fr repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+.kpi { background: var(--surface); border: 1px solid var(--hair); border-radius: 14px; padding: 18px 18px 16px; }
+.kpi .label { font-size: 14px; color: var(--ink-2); margin: 0 0 6px; }
+.kpi .value { font-size: 34px; font-weight: 650; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+.kpi .note { font-size: 14px; color: var(--ink-2); margin: 8px 0 0; }
+.kpi.hero-kpi { background: var(--accent-wash); border-color: transparent; }
+.kpi.hero-kpi .value { font-size: clamp(48px, 6vw, 64px); color: var(--accent-ink); }
+.kpi.hero-kpi .label { color: var(--ink); font-weight: 550; }
+
+/* Sections */
+main section.card { background: var(--surface); border: 1px solid var(--hair); border-radius: 16px; padding: 26px clamp(18px, 3vw, 30px) 22px; margin: 0 0 22px; }
+.card h2 { font-size: clamp(22px, 2.4vw, 27px); line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+.card .sub { color: var(--ink-2); margin: 0 0 16px; max-width: 72ch; }
+.step { display: inline-block; font-size: 13px; font-weight: 650; color: var(--accent-ink); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.takeaway { border-left: 3px solid var(--accent); background: var(--accent-wash); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 16px 0 4px; }
+.takeaway strong { color: var(--ink); }
+.muted { color: var(--ink-2); }
+.small { font-size: 14px; }
+
+/* Controls: one row above the content they scope */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 4px 0 14px; }
+.seg { display: inline-flex; border: 1px solid var(--hair-strong); border-radius: 10px; padding: 3px; background: var(--page); flex-wrap: wrap; }
+.seg button {
+  border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 14.5px; font-weight: 550;
+  min-height: 34px; padding: 0 12px; border-radius: 7px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--hair-strong); }
+.seg button:hover { color: var(--ink); }
+.ctl-label { font-size: 14px; color: var(--ink-2); font-weight: 550; }
+input[type="search"], select {
+  font: inherit; font-size: 15px; min-height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--hair-strong); background: var(--surface); color: var(--ink);
+}
+input[type="search"] { min-width: min(320px, 100%); }
+input[type="range"] { width: min(360px, 100%); accent-color: var(--accent); }
+
+/* Charts */
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--ink-2); font-size: 12.5px; font-family: inherit; }
+.chart .t-ink { fill: var(--ink); }
+.chart .t-strong { fill: var(--ink); font-weight: 650; }
+.chart .grid line { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .axis { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .hit { fill: transparent; cursor: default; }
+.chart .hit:focus { outline: none; }
+.chart g.row:focus-visible .ring, .chart g.row.on .ring { stroke: var(--ink); }
+.chart .xhair { stroke: var(--ink-2); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 2px 0 10px; font-size: 14px; color: var(--ink-2); padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend .key-line { width: 18px; height: 0; border-top: 2px solid; border-radius: 2px; }
+.legend .key-dash { width: 18px; height: 0; border-top: 2px dashed; }
+.legend .key-rect { width: 12px; height: 12px; border-radius: 3px; }
+.legend .key-dot { width: 10px; height: 10px; border-radius: 50%; }
+.legend .key-band { width: 18px; height: 10px; border-radius: 2px; opacity: .35; }
+
+/* Tooltip */
+.tip {
+  position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .08s;
+  background: var(--tip-bg); color: var(--tip-ink); border-radius: 10px; padding: 10px 12px;
+  font-size: 13.5px; line-height: 1.35; max-width: 300px; box-shadow: 0 6px 24px rgba(0,0,0,.18);
+}
+.tip.on { opacity: 1; }
+.tip .tt { font-weight: 650; margin-bottom: 6px; }
+.tip .tr { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.tip .tk { width: 14px; height: 0; border-top: 2px solid; flex: none; }
+.tip .tv { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tip .tl { opacity: .8; }
+.tip .tn { margin-top: 6px; opacity: .8; font-size: 12.5px; }
+
+/* Data tables */
+details.tv { margin-top: 12px; border-top: 1px solid var(--hair); padding-top: 10px; }
+details.tv summary { cursor: pointer; font-size: 14px; color: var(--ink-2); font-weight: 550; min-height: 32px; display: flex; align-items: center; }
+details.tv summary:hover { color: var(--ink); }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table.data { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.data th, table.data td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+table.data th { color: var(--ink-2); font-weight: 600; font-size: 13px; white-space: nowrap; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Glossary / method */
+.terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.terms li { background: var(--page); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+.terms b { display: block; margin-bottom: 2px; }
+footer { color: var(--ink-2); font-size: 14px; padding: 8px 0 40px; }
+footer p { margin: 6px 0; }
+
+@media (max-width: 860px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpis .hero-kpi { grid-column: 1 / -1; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .kpis { grid-template-columns: 1fr; }
+  .kpi .value { font-size: 30px; }
+  .wrap { padding: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print { .topbar nav, details.tv, .controls { display: none; } main section.card { break-inside: avoid; } }
+.chart g.row text, .chart text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+
+/* ---------- Page identity: transit wayfinding ---------- */
+body { font-family: var(--sans); }
+.wrap { max-width: 1100px; }
+h1, h2, h3 { font-family: var(--sans); }
+
+/* Sign band: top bar + hero */
+.topbar { background: var(--band); border-bottom: 1px solid var(--band-hair); }
+.brand { color: var(--band-ink); font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
+.brand-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--band); border: 6px solid var(--green); box-shadow: inset 0 0 0 3px #fff; }
+.topbar .btn { background: transparent; color: var(--band-ink); border-color: var(--band-hair); border-radius: 999px; }
+.topbar .btn:hover { border-color: var(--green); }
+.hero { background: var(--band); color: var(--band-ink); padding: 52px 0 0; }
+.hero .label-row { font-family: var(--mono); font-size: 13px; color: var(--band-ink-2); margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 12px 2px; font-weight: 700; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
+.pill.g { background: var(--green); color: #fff; }
+.hero h1 { font-size: clamp(36px, 5.6vw, 66px); line-height: 1.04; font-weight: 900; letter-spacing: -0.025em; margin: 0 0 40px; max-width: 17ch; color: var(--band-ink); }
+.hero h1 .sign { display: inline-block; font-style: normal; border-radius: 12px; padding: .02em .22em 0; line-height: 1.05; color: #fff; }
+.hero h1 .down { background: var(--red); }
+.hero h1 .up { background: var(--green); }
+:root[data-theme="dark"] .hero h1 .sign { color: #06120c; }
+
+/* Route diagram: the four plain-English steps as stops */
+.route-steps { list-style: none; margin: 0; padding: 0 0 36px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; counter-reset: s; }
+.route-steps::before { content: ""; position: absolute; left: 12px; right: 12px; top: 11px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--green) 0 25%, var(--blue) 25% 50%, var(--orange) 50% 75%, var(--red) 75%); }
+.route-steps li { position: relative; padding-top: 42px; font-size: 16px; line-height: 1.5; color: var(--band-ink-2); counter-increment: s; }
+.route-steps li::before { content: ""; position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--band); border: 6px solid var(--c, var(--green)); box-sizing: border-box; }
+.route-steps li:nth-child(1) { --c: var(--green); } .route-steps li:nth-child(2) { --c: var(--blue); }
+.route-steps li:nth-child(3) { --c: var(--orange); } .route-steps li:nth-child(4) { --c: var(--red); }
+.route-steps b { display: block; color: var(--band-ink); font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+.route-steps .hl { color: var(--band-ink); font-weight: 700; }
+
+/* KPI tiles overlap the band like signs on a post */
+.kpi-shelf { background: linear-gradient(var(--band) 50%, var(--page) 50%); }
+.kpis { grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; margin: 0; }
+.kpi { background: var(--surface); border: 0; border-radius: 10px; border-top: 6px solid var(--k, var(--green)); padding: 18px 20px; box-shadow: 0 10px 30px rgba(15,27,45,.12); }
+.kpis .kpi:nth-child(2) { --k: var(--red); } .kpis .kpi:nth-child(3) { --k: var(--blue); }
+.kpi .label { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.kpi .value { font-family: var(--mono); font-weight: 700; font-size: 38px; letter-spacing: -0.03em; }
+.kpi.hero-kpi { background: var(--surface); }
+.kpi.hero-kpi .label { color: var(--ink-2); font-weight: 700; }
+.kpi.hero-kpi .value { color: var(--up); font-size: clamp(46px, 5.4vw, 60px); }
+
+/* Sections as stops on a route line */
+.route { position: relative; padding: 44px 0 10px 76px; }
+main section.card { position: relative; background: transparent; border: 0; border-radius: 0; padding: 4px 0 52px; margin: 0; }
+.stop-sec::before { content: ""; position: absolute; left: -52px; top: 18px; bottom: -18px; width: 8px; background: var(--line); }
+.stop-sec:last-child::before { display: none; }
+.stop { position: absolute; left: -70px; top: -2px; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 8px solid var(--line); display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 15px; color: var(--ink); z-index: 1; box-sizing: border-box; }
+.line-name { display: inline-block; background: var(--line); color: #fff; border-radius: 999px; padding: 3px 12px 1px; font-size: 12.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; margin: 6px 0 12px; }
+:root[data-theme="dark"] .line-name { color: #06120c; }
+.card h2 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 850; letter-spacing: -0.02em; line-height: 1.1; max-width: 26ch; margin: 0 0 10px; }
+.card .sub { font-size: 16.5px; max-width: 68ch; }
+.card .sub b { color: var(--ink); }
+.chart text { font-family: var(--mono); font-size: 11.5px; }
+.chart g.row text { font-family: var(--sans); font-size: 13.5px; }
+.legend { font-size: 14px; }
+
+/* Takeaway as a station info sign */
+.takeaway { background: var(--surface); border: 0; border-left: 0; border-radius: 10px; padding: 14px 18px 12px 52px; position: relative; box-shadow: 0 1px 0 var(--hair); max-width: 82ch; }
+.takeaway::before { content: "→"; position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--line, var(--green)); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+.takeaway strong { font-weight: 800; }
+
+/* Controls: transit-badge pills */
+.seg { border-radius: 999px; border: 1px solid var(--hair-strong); background: var(--surface); padding: 3px; }
+.seg button { border-radius: 999px; font-weight: 700; font-size: 14px; padding: 0 14px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); box-shadow: none; }
+.ctl-label { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+.btn { border-radius: 999px; font-weight: 700; }
+input[type="range"] { accent-color: var(--line, var(--green)); }
+.rate-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 6px; }
+.rate-val { font-family: var(--mono); font-size: 22px; font-weight: 700; min-width: 9ch; }
+.calc-out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 8px 0 16px; }
+.calc-out .kpi { box-shadow: none; border: 1px solid var(--hair); border-top: 6px solid var(--line); }
+.calc-out .kpi .value { font-size: 30px; }
+.view-note { margin: -4px 0 10px; max-width: 72ch; }
+
+/* Technical detail */
+details.tech { margin-top: 16px; max-width: 82ch; }
+details.tech > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid var(--hair-strong); border-radius: 999px; font-weight: 700; font-size: 14px; background: var(--surface); }
+details.tech > summary::-webkit-details-marker { display: none; }
+details.tech > summary::after { content: "+"; font-family: var(--mono); font-weight: 700; }
+details.tech[open] > summary::after { content: "−"; }
+details.tech > summary:hover { border-color: var(--line, var(--green)); }
+details.tech p { color: var(--ink-2); font-size: 15px; margin: 12px 0; }
+details.tech p b { color: var(--ink); }
+details.tech details.tv { border-top: 0; margin-top: 0; padding-top: 0; }
+details.method > summary { font-size: 16px; }
+details.method ol { color: var(--ink-2); font-size: 15px; padding-left: 20px; }
+details.method ol b { color: var(--ink); }
+.surge { margin: 8px 0 12px; }
+.surge .value { font-family: var(--mono); font-size: 32px; font-weight: 700; margin: 0; }
+.surge .note { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
+.terms li { background: var(--surface); border-radius: 10px; }
+footer { border-top: 1px solid var(--hair); padding-top: 18px; }
+
+@media (max-width: 860px) {
+  .route-steps { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+  .route-steps::before { display: none; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpis .hero-kpi { grid-column: 1 / -1; }
+  .kpi-shelf { background: linear-gradient(var(--band) 30%, var(--page) 30%); }
+}
+@media (max-width: 600px) {
+  .route-steps { grid-template-columns: 1fr; gap: 20px; padding-left: 0; }
+  .route-steps li { padding: 0 0 0 44px; }
+  .kpis, .calc-out { grid-template-columns: 1fr; }
+  .kpi-shelf { background: linear-gradient(var(--band) 14%, var(--page) 14%); }
+  .route { padding-left: 20px; }
+  .stop-sec::before { display: none; }
+  .stop { position: static; display: inline-grid; width: 36px; height: 36px; border-width: 6px; font-size: 13px; vertical-align: middle; margin-right: 8px; }
+}
+@media (max-width: 420px) { .route { padding-left: 14px; } }
+@media (max-width: 600px) { .seg { border-radius: 20px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Fare Check, back to top"><span class="brand-mark" aria-hidden="true"></span>Fare Check</a>
+    <nav aria-label="Page links">
+      <a class="btn" href="https://github.com/rishi-ps/cabi-pricing-analysis" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7s-1.2-.4-3.9 1.4a13.4 13.4 0 0 0-7 0C6.3 1.8 5.1 2.2 5.1 2.2a5 5 0 0 0-.1 3.7 5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg>
+        Code &amp; method
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Switch to dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="title">
+    <div class="wrap">
+      <p class="label-row"><span class="pill g">Pricing study</span>12.8M bike trips · Washington, DC region · 2025</p>
+      <h1 id="title">Capital Bikeshare raised prices. Rides fell <span class="sign down" id="h1-rides"></span> but revenue rose <span class="sign up" id="h1-rev"></span></h1>
+      <ol class="route-steps" aria-label="The project in plain English">
+        <li><b>What happened</b>On August 1, 2025, DC's bike-share system raised prices. Occasional riders paid about twice as much; members paid 50% more for e-bikes.</li>
+        <li><b>The catch</b>A week later, a federal law-enforcement surge began in DC. That could also have kept people off bikes, so a simple before-and-after would mix the two up.</li>
+        <li><b>What I did</b>Using every public trip record, I compared rides whose price rose with rides whose price didn't, and DC with the suburbs, which had the new prices but no surge.</li>
+        <li><b>What I found</b><span class="hl">Members cut back on e-bikes; occasional riders barely noticed.</span> Fewer rides overall, but much more money from each one.</li>
+      </ol>
+    </div>
+  </section>
+  <div class="kpi-shelf"><div class="wrap"><div class="kpis" id="kpis"></div></div></div>
+
+  <div class="wrap route">
+    <section class="card stop-sec" style="--line: var(--green)" aria-labelledby="h-prices">
+      <span class="stop" aria-hidden="true">1</span>
+      <p class="line-name">The new prices</p>
+      <h2 id="h-prices">Occasional riders' fares roughly doubled</h2>
+      <p class="sub">Average fee per ride in August 2025, priced under the old and new rules. <b>Members</b> pay a yearly fee; <b>casual riders</b> pay per ride. Members' classic bikes stayed free for 45 minutes, so that price didn't change.</p>
+      <div id="prices-legend"></div>
+      <div class="chart" id="prices-chart"></div>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>Every August 1–28, 2025 ride is priced under both fee schedules, billed per started minute, so the comparison holds the rides themselves fixed.</p>
+        <div id="prices-table"></div>
+      </details>
+    </section>
+
+    <section class="card stop-sec" style="--line: var(--blue)" aria-labelledby="h-react">
+      <span class="stop" aria-hidden="true">2</span>
+      <p class="line-name">How riders reacted</p>
+      <h2 id="h-react">Members rode e-bikes less. Casual riders didn't change.</h2>
+      <p class="sub">Each group is compared with members' classic rides, whose price stayed the same: same streets, weather and days, so they show what would have happened without the price rise.</p>
+      <div class="controls" id="react-controls"></div>
+      <p class="small muted view-note" id="react-note"></p>
+      <div id="react-legend"></div>
+      <div id="react-chart"></div>
+      <p class="takeaway" id="react-takeaway"></p>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>Daily ride counts are regressed on a post-price indicator interacted with ride type, with member classic as the control group and day-of-week fixed effects. Standard errors are <b>Newey-West</b> (HAC) to allow for day-to-day autocorrelation; bars are 95% confidence intervals. The main window is the first two weeks after August 1. DC is measured only through August 6, before the surge began.</p>
+        <div id="react-table"></div>
+      </details>
+    </section>
+
+    <section class="card stop-sec" style="--line: var(--orange)" aria-labelledby="h-revenue">
+      <span class="stop" aria-hidden="true">3</span>
+      <p class="line-name">The money</p>
+      <h2 id="h-revenue">Casual riders brought in most of the extra money</h2>
+      <p class="sub">Ride-fee revenue for August 1–28, 2025: what the new prices earned, against what the old prices would have earned.</p>
+      <div class="controls" id="revenue-controls"></div>
+      <div id="revenue-legend"></div>
+      <div class="chart" id="revenue-chart"></div>
+      <p class="takeaway" id="revenue-takeaway"></p>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>The old-price estimate is a counterfactual: it adds back the rides lost to the price rise (using the effects in section 02), then prices every ride at the old rates. Membership fees, day passes and discounts aren't in the trip data, so this is ride-fee revenue only.</p>
+        <div id="revenue-table"></div>
+      </details>
+    </section>
+
+    <section class="card stop-sec" style="--line: var(--red)" aria-labelledby="h-sim">
+      <span class="stop" aria-hidden="true">4</span>
+      <p class="line-name">Try a price</p>
+      <h2 id="h-sim">What if members paid a different e-bike rate?</h2>
+      <p class="sub">Drag the slider to set the per-minute price and see the projected rides and revenue, based on how riders actually reacted.</p>
+      <div class="controls" id="sim-controls"></div>
+      <div class="rate-row">
+        <label class="ctl-label" for="rate">Member e-bike rate</label>
+        <input type="range" id="rate" min="0.08" max="0.22" step="0.01" value="0.15">
+        <output class="rate-val" id="rate-val" for="rate"></output>
+      </div>
+      <div class="calc-out" id="sim-out"></div>
+      <div id="sim-legend"></div>
+      <div class="chart" id="sim-chart"></div>
+      <p class="takeaway" id="sim-takeaway"></p>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>Projections use the <b>price elasticity</b> measured in section 02: the % change in rides per 1% change in price. With |elasticity| &lt; 1, demand is inelastic and higher prices raise revenue; above 1, they lower it. The curve assumes constant elasticity, which is less reliable far from the observed $0.10 → $0.15 change.</p>
+        <div id="sim-table"></div>
+      </details>
+    </section>
+
+    <section class="card stop-sec" style="--line: var(--gray)" aria-labelledby="h-method">
+      <span class="stop" aria-hidden="true">5</span>
+      <p class="line-name">Method</p>
+      <details class="tech method"><summary>How the price rise was separated from the DC surge</summary>
+        <p>The price rise and the surge hit in the same weeks, so the surge is a <b>confounder</b>. Two comparisons separate them:</p>
+        <ol>
+          <li><b>Maryland and Virginia stations</b> got the new prices but no surge, so any change there comes from prices alone.</li>
+          <li><b>Member classic rides</b> kept the same price, so they act as the control group for rides whose price went up.</li>
+        </ol>
+        <p><b>Did the surge cut DC ridership?</b> A difference-in-differences compares DC with the suburbs from August 7 to September 3, after the new prices applied in both. For member classic rides, the extra DC change was:</p>
+        <div class="surge" id="surge-kpi"></div>
+        <ul class="terms">
+          <li><b>Data</b>12,776,970 public trip records, Jan 2024 – Dec 2025; 12,502,176 after cleaning (1 minute to 24 hours, within 2 km of the network).</li>
+          <li><b>Fees</b>Every ride priced under the schedule in force when it started, billed per started minute.</li>
+          <li><b>Not included</b>Membership fees, day passes, discounted memberships and parking fees aren't in the trip data.</li>
+          <li><b>E-bike supply</b>Not observed. If e-bikes were moved out of the suburbs at the same time, part of the suburban drop could come from fewer bikes.</li>
+          <li><b>Excluded trips</b>Suburban trips ending in DC are left out of the surge comparison, since those riders also went through the surge.</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Analysis and dashboard by <a href="https://rishi-ps.github.io" target="_blank" rel="noopener">Rishi Parth</a>. SQL (DuckDB), Python (statsmodels), hand-built SVG charts. Code on <a href="https://github.com/rishi-ps/cabi-pricing-analysis" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p>Data: Capital Bikeshare public trip files and station feed. Independent analysis, not affiliated with Capital Bikeshare or Lyft.</p>
+  </div>
+</footer>
+<script>
+/* Shared chart kit: plain SVG, no libraries. Text is always set with textContent. */
+const K = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+
+  function h(tag, attrs = {}, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "text") e.textContent = v;
+      else if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+      else if (k === "style" && typeof v === "object") Object.assign(e.style, v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return e;
+  }
+  function s(tag, attrs = {}, ...kids) {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "text") e.textContent = v;
+      else if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+      else e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) if (c != null) e.append(c);
+    return e;
+  }
+  const v = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  /* ---------- formatting ---------- */
+  const nf = (d = 0) => new Intl.NumberFormat("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmt = {
+    num: (x, d = 0) => nf(d).format(x),
+    pct: (x, d = 0) => nf(d).format(x) + "%",
+    spct: (x, d = 0) => (x > 0 ? "+" : x < 0 ? "−" : "") + nf(d).format(Math.abs(x)) + "%",
+    spts: (x, d = 2) => (x > 0 ? "+" : x < 0 ? "−" : "") + nf(d).format(Math.abs(x)),
+    money: (x) => (Math.abs(x) >= 1e6 ? "$" + nf(2).format(x / 1e6) + "M" : Math.abs(x) >= 1e3 ? "$" + nf(0).format(x / 1e3) + "K" : "$" + nf(0).format(x)),
+    compact: (x) => (Math.abs(x) >= 1e6 ? nf(1).format(x / 1e6) + "M" : Math.abs(x) >= 1e4 ? nf(0).format(x / 1e3) + "K" : nf(0).format(x)),
+    month: (t) => new Date(t).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }),
+    monthShort: (t) => { const d = new Date(t); return d.getUTCMonth() === 0 ? String(d.getUTCFullYear()) : d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }); },
+    day: (t) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+    dayLong: (t) => new Date(t).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }),
+  };
+  const minus = (str) => String(str).replace(/^-/, "−");
+
+  /* ---------- scales & ticks ---------- */
+  function scale(d0, d1, r0, r1, log = false) {
+    if (log) { const a = Math.log(d0), b = Math.log(d1); const f = (x) => r0 + ((Math.log(x) - a) / (b - a)) * (r1 - r0); f.inv = (p) => Math.exp(a + ((p - r0) / (r1 - r0)) * (b - a)); return f; }
+    const f = (x) => r0 + ((x - d0) / (d1 - d0 || 1)) * (r1 - r0);
+    f.inv = (p) => d0 + ((p - r0) / (r1 - r0)) * (d1 - d0);
+    return f;
+  }
+  function ticks(min, max, count = 5) {
+    const span = max - min || 1;
+    const raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((st) => span / st <= count) || 10 * mag;
+    const out = [];
+    for (let t = Math.ceil(min / step - 1e-9) * step; t <= max + 1e-9; t += step) out.push(+t.toFixed(10));
+    return out;
+  }
+  function niceDomain(lo, hi, pad = 0.06) {
+    const span = hi - lo || Math.abs(hi) || 1;
+    const floor0 = lo >= 0, ceil0 = hi <= 0;
+    lo -= span * pad; hi += span * pad;
+    if (floor0) lo = Math.max(0, lo);
+    if (ceil0) hi = Math.min(0, hi);
+    const t = ticks(lo, hi, 5); const step = t.length > 1 ? t[1] - t[0] : span;
+    return [Math.floor(lo / step) * step, Math.ceil(hi / step) * step];
+  }
+
+  /* ---------- tooltip ---------- */
+  let tip;
+  function tipEl() { if (!tip) { tip = h("div", { class: "tip", "aria-hidden": "true" }); document.body.append(tip); } return tip; }
+  function showTip(x, y, { title, rows = [], note }) {
+    const t = tipEl(); t.replaceChildren();
+    if (title) t.append(h("div", { class: "tt", text: title }));
+    for (const r of rows) {
+      const row = h("div", { class: "tr" });
+      if (r.color) row.append(h("span", { class: "tk", style: { borderTopColor: r.color, borderTopStyle: r.dash ? "dashed" : "solid" } }));
+      row.append(h("span", { class: "tv", text: r.value }));
+      if (r.label) row.append(h("span", { class: "tl", text: r.label }));
+      t.append(row);
+    }
+    if (note) t.append(h("div", { class: "tn", text: note }));
+    t.classList.add("on");
+    const pad = 14, w = t.offsetWidth, hh = t.offsetHeight;
+    let left = x + pad, top = y + pad;
+    if (left + w > innerWidth - 8) left = x - w - pad;
+    if (left < 8) left = 8;
+    if (top + hh > innerHeight - 8) top = y - hh - pad;
+    t.style.left = left + "px"; t.style.top = Math.max(8, top) + "px";
+  }
+  function hideTip() { if (tip) tip.classList.remove("on"); }
+  function tipAtEl(el, content) { const r = el.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top, content); }
+
+  /* ---------- registry: re-render on resize & theme change ---------- */
+  const registry = new Set();
+  function mount(el, render) {
+    const entry = { el, render, w: 0 };
+    const run = () => { entry.w = el.clientWidth; el.replaceChildren(); render(el, entry.w); };
+    entry.run = run; registry.add(entry); run();
+    new ResizeObserver(() => { if (Math.abs(el.clientWidth - entry.w) > 2) run(); }).observe(el);
+    return entry;
+  }
+  function rerenderAll() { for (const e of registry) if (e.el.isConnected) e.run(); }
+
+  /* ---------- legend, segmented control, data table ---------- */
+  function legend(items) {
+    return h("ul", { class: "legend" }, items.map((it) =>
+      h("li", {}, h("span", { class: "key-" + (it.kind || "line"), style: it.kind === "rect" || it.kind === "dot" || it.kind === "band" ? { background: it.color } : { borderTopColor: it.color } }), it.name)));
+  }
+  function seg(label, options, value, onChange) {
+    const wrap = h("div", { class: "ctl" });
+    const group = h("div", { class: "seg", role: "group", "aria-label": label });
+    const btns = options.map(([val, text]) => h("button", { type: "button", "aria-pressed": String(val === value), text, on: { click: () => { btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn(val)))); onChange(val); } } }));
+    const btn = (val) => btns[options.findIndex((o) => o[0] === val)];
+    group.append(...btns);
+    wrap.append(h("span", { class: "ctl-label", text: label + " " }), group);
+    return wrap;
+  }
+  function dataTable(caption, cols, rows) {
+    const d = h("details", { class: "tv" }, h("summary", { text: "Show the numbers as a table" }));
+    const t = h("table", { class: "data" }, h("caption", { class: "small muted", style: { textAlign: "left", paddingBottom: "6px" }, text: caption }));
+    t.append(h("thead", {}, h("tr", {}, cols.map((c) => h("th", { class: c.num ? "num" : null, scope: "col", text: c.label })))));
+    t.append(h("tbody", {}, rows.map((r) => h("tr", {}, cols.map((c) => h("td", { class: c.num ? "num" : null, text: c.get(r) }))))));
+    d.append(h("div", { class: "tablewrap" }, t));
+    return d;
+  }
+
+  /* ---------- line chart with crosshair ---------- */
+  // opts: series [{name, color, pts:[[x,y]], band:[[x,lo,hi]], dash, width, endLabel}],
+  //       xType 'time'|'num', xLog, xFmt, xTickFmt, yFmt, yTickFmt, yDomain, zero, markers [{x,label}],
+  //       shade [{x0,x1,label}], dots [{x,y,color,label,r}], height, ariaLabel, xTicks, onHover(x)
+  function lineChart(el, opts) {
+    return mount(el, (root, W) => {
+      const H = opts.height || 300;
+      const narrow = W < 520;
+      const nLab = (opts.markers?.length || 0) + (opts.shade || []).filter((x) => x.label).length;
+      const m = { t: !nLab ? 14 : narrow ? 14 + 16 * nLab : 30, r: opts.right ?? (narrow ? 14 : 24), b: 34, l: opts.left ?? 50 };
+      let labRow = 0; // on narrow screens each label gets its own line above the plot
+      const labY = () => (narrow ? 14 + 16 * labRow++ : m.t - 10);
+      const all = opts.series.flatMap((se) => se.pts.concat((se.band || []).flatMap((b) => [[b[0], b[1]], [b[0], b[2]]])));
+      const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]).filter((y) => y != null);
+      const xd = opts.xDomain || [Math.min(...xs), Math.max(...xs)];
+      let yd = opts.yDomain || niceDomain(Math.min(...ys, opts.zero ? 0 : Infinity), Math.max(...ys, opts.zero ? 0 : -Infinity));
+      const x = scale(xd[0], xd[1], m.l, W - m.r, opts.xLog);
+      const y = scale(yd[0], yd[1], H - m.b, m.t);
+      const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opts.ariaLabel || "" });
+      // shading
+      for (const sh of opts.shade || []) {
+        svg.append(s("rect", { x: x(sh.x0), y: m.t, width: Math.max(0, x(sh.x1) - x(sh.x0)), height: H - m.b - m.t, fill: "var(--shade)" }));
+        if (sh.label) { const cx = (x(sh.x0) + x(sh.x1)) / 2; svg.append(s("text", { x: narrow ? Math.min(Math.max(cx, m.l + 40), W - m.r - 40) : cx, y: labY(), "text-anchor": "middle", class: "t-ink", text: sh.label })); }
+      }
+      // grid + y axis
+      const g = s("g", { class: "grid" });
+      const yt = opts.yTicks || ticks(yd[0], yd[1], narrow ? 4 : 5);
+      for (const t of yt) {
+        g.append(s("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }));
+        svg.append(s("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end", style: "font-variant-numeric: tabular-nums", text: (opts.yTickFmt || opts.yFmt || String)(t) }));
+      }
+      svg.prepend(g);
+      if (opts.zero && yd[0] < 0 && yd[1] > 0) svg.append(s("line", { class: "axis", x1: m.l, x2: W - m.r, y1: y(0), y2: y(0) }));
+      svg.append(s("line", { class: "axis", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
+      // x ticks
+      let xt = opts.xTicks ? opts.xTicks(narrow) : ticks(xd[0], xd[1], narrow ? 4 : 7);
+      for (const t of xt) svg.append(s("text", { x: x(t), y: H - m.b + 20, "text-anchor": "middle", text: (opts.xTickFmt || opts.xFmt || String)(t) }));
+      // markers
+      for (const mk of opts.markers || []) {
+        const ly = labY(), px = x(mk.x);
+        const anchor = narrow ? (px > W * 0.55 ? "end" : "start") : mk.anchor || "start";
+        svg.append(s("line", { x1: px, x2: px, y1: ly + 4, y2: H - m.b, stroke: "var(--ink)", "stroke-width": 1, opacity: 0.55 }));
+        svg.append(s("text", { x: px + (anchor === "end" ? -6 : 6), y: ly, "text-anchor": anchor, class: "t-ink", text: mk.label }));
+      }
+      // bands then lines
+      for (const se of opts.series) if (se.band?.length) {
+        const top = se.band.map((b) => `${x(b[0])},${y(b[2])}`), bot = se.band.slice().reverse().map((b) => `${x(b[0])},${y(b[1])}`);
+        svg.append(s("polygon", { points: top.concat(bot).join(" "), fill: se.color, opacity: 0.14 }));
+      }
+      for (const se of opts.series) {
+        const segs = []; let cur = [];
+        for (const p of se.pts) { if (p[1] == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(p); }
+        if (cur.length) segs.push(cur);
+        for (const sg of segs) svg.append(s("polyline", { points: sg.map((p) => `${x(p[0])},${y(p[1])}`).join(" "), fill: "none", stroke: se.color, "stroke-width": se.width || 2, "stroke-linejoin": "round", "stroke-linecap": "round", "stroke-dasharray": se.dash ? "5 4" : null }));
+        if (se.endLabel && !narrow) {
+          const last = se.pts.filter((p) => p[1] != null).at(-1);
+          svg.append(s("text", { x: x(last[0]) + 8, y: y(last[1]) + 4 + (se.endDy || 0), class: "t-ink", text: se.endLabel }));
+        }
+      }
+      for (const d of opts.dots || []) {
+        svg.append(s("circle", { cx: x(d.x), cy: y(d.y), r: (d.r || 5) + 2, fill: "var(--surface)" }));
+        svg.append(s("circle", { cx: x(d.x), cy: y(d.y), r: d.r || 5, fill: d.color }));
+        if (d.label) svg.append(s("text", { x: x(d.x) + (d.dx ?? 10), y: y(d.y) + (d.dy ?? -10), "text-anchor": d.anchor || "start", class: "t-strong", text: d.label }));
+      }
+      // crosshair + keyboard
+      const xsAll = [...new Set(opts.series.flatMap((se) => se.pts.map((p) => p[0])))].sort((a, b) => a - b);
+      const xh = s("line", { class: "xhair", y1: m.t, y2: H - m.b, visibility: "hidden" });
+      const hl = s("g", {});
+      svg.append(xh, hl);
+      const hit = s("rect", { class: "hit", x: m.l, y: 0, width: W - m.l - m.r, height: H, tabindex: 0, "aria-label": (opts.ariaLabel || "Chart") + ". Use left and right arrow keys to read values." });
+      svg.append(hit);
+      let idx = -1;
+      function at(i, cx, cy) {
+        idx = Math.max(0, Math.min(xsAll.length - 1, i));
+        const xv = xsAll[idx], px = x(xv);
+        xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("visibility", "visible");
+        hl.replaceChildren();
+        const rows = [];
+        for (const se of opts.series) {
+          const p = se.pts.find((q) => q[0] === xv); if (!p || p[1] == null) continue;
+          hl.append(s("circle", { cx: px, cy: y(p[1]), r: 6, fill: "var(--surface)" }), s("circle", { cx: px, cy: y(p[1]), r: 4, fill: se.color }));
+          const b = (se.band || []).find((q) => q[0] === xv);
+          rows.push({ color: se.color, dash: se.dash, value: (opts.yFmt || String)(p[1]), label: se.name + (b ? ` (${(opts.yFmt || String)(b[1])} to ${(opts.yFmt || String)(b[2])})` : "") });
+        }
+        const r = svg.getBoundingClientRect();
+        showTip(cx ?? r.left + (px / W) * r.width, cy ?? r.top + 20, { title: (opts.xFmt || String)(xv), rows, note: opts.tipNote?.(xv) });
+        opts.onHover?.(xv);
+      }
+      function nearest(clientX) {
+        const r = svg.getBoundingClientRect(); const px = ((clientX - r.left) / r.width) * W; const xv = x.inv(px);
+        let best = 0, bd = Infinity; xsAll.forEach((q, i) => { const d = Math.abs(q - xv); if (d < bd) { bd = d; best = i; } });
+        return best;
+      }
+      hit.addEventListener("pointermove", (e) => at(nearest(e.clientX), e.clientX, e.clientY));
+      hit.addEventListener("pointerleave", () => { xh.setAttribute("visibility", "hidden"); hl.replaceChildren(); hideTip(); });
+      hit.addEventListener("focus", () => at(idx < 0 ? xsAll.length - 1 : idx));
+      hit.addEventListener("blur", () => { xh.setAttribute("visibility", "hidden"); hl.replaceChildren(); hideTip(); });
+      hit.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); at(idx + (e.key === "ArrowRight" ? 1 : -1)); }
+      });
+      root.append(svg);
+    });
+  }
+
+  /* ---------- forest plot: estimate + confidence interval per row ---------- */
+  // opts: rows [{label, sub, est, lo, hi, color, muted, tip}], fmt, unit, xDomain, ariaLabel, zeroLabel
+  function forest(el, opts) {
+    return mount(el, (root, W) => {
+      const narrow = W < 560, rowH = narrow ? 64 : 50, m = { t: 8, r: 18, b: 30, l: 14 };
+      const H = m.t + m.b + rowH * opts.rows.length;
+      const vals = opts.rows.flatMap((r) => [r.lo ?? r.est, r.hi ?? r.est]).concat(0);
+      const xd = opts.xDomain || niceDomain(Math.min(...vals), Math.max(...vals), 0.04);
+      const x = scale(xd[0], xd[1], m.l, W - m.r);
+      const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opts.ariaLabel || "" });
+      const g = s("g", { class: "grid" });
+      for (const t of ticks(xd[0], xd[1], W < 520 ? 4 : 6)) {
+        g.append(s("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - m.b }));
+        svg.append(s("text", { x: x(t), y: H - m.b + 20, "text-anchor": "middle", style: "font-variant-numeric: tabular-nums", text: (opts.tickFmt || opts.fmt)(t) }));
+      }
+      svg.append(g);
+      svg.append(s("line", { x1: x(0), x2: x(0), y1: m.t, y2: H - m.b, stroke: "var(--ink)", "stroke-width": 1, opacity: 0.6 }));
+      opts.rows.forEach((r, i) => {
+        const cy = m.t + i * rowH + (narrow ? 48 : 34);
+        const col = r.muted ? "var(--muted-mark)" : r.color || "var(--c1)";
+        const row = s("g", { class: "row", tabindex: 0, role: "listitem", "aria-label": `${r.label}: ${opts.fmt(r.est)}${r.lo != null ? `, 95% interval ${opts.fmt(r.lo)} to ${opts.fmt(r.hi)}` : ""}` });
+        row.append(s("rect", { class: "hit", x: 0, y: cy - (narrow ? 44 : 30), width: W, height: rowH }));
+        row.append(s("text", { x: m.l, y: cy - (narrow ? 30 : 14), class: "t-ink", text: r.label }));
+        if (r.sub) row.append(s("text", { x: narrow ? m.l : W - m.r, y: cy - 14, "text-anchor": narrow ? "start" : "end", style: narrow ? "font-size: 11.5px" : null, text: r.sub }));
+        if (r.lo != null) row.append(s("line", { x1: x(r.lo), x2: x(r.hi), y1: cy, y2: cy, stroke: col, "stroke-width": 2.5, "stroke-linecap": "round" }));
+        row.append(s("circle", { class: "ring", cx: x(r.est), cy, r: 8, fill: "var(--surface)", stroke: "transparent", "stroke-width": 1.5 }));
+        row.append(s("circle", { cx: x(r.est), cy, r: 5.5, fill: col }));
+        const show = (ev) => { row.classList.add("on"); const c = { title: r.label, rows: [{ color: col, value: opts.fmt(r.est), label: r.lo != null ? `95% interval ${opts.fmt(r.lo)} to ${opts.fmt(r.hi)}` : "" }], note: r.tip }; ev && ev.clientX ? showTip(ev.clientX, ev.clientY, c) : tipAtEl(row, c); };
+        const hide = () => { row.classList.remove("on"); hideTip(); };
+        row.addEventListener("pointermove", show); row.addEventListener("pointerleave", hide);
+        row.addEventListener("focus", () => show()); row.addEventListener("blur", hide);
+        svg.append(row);
+      });
+      root.append(svg);
+    });
+  }
+
+  /* ---------- horizontal bars (grouped) ---------- */
+  // opts: cats [{label, values:[...], tip}], series [{name,color}], fmt, ariaLabel, max
+  function bars(el, opts) {
+    return mount(el, (root, W) => {
+      const n = opts.series.length, bh = n > 1 ? 16 : 22, gap = 2, labelH = 22;
+      const groupH = labelH + n * bh + (n - 1) * gap + 18;
+      const m = { t: 4, r: 12, b: 6, l: 0 };
+      const H = m.t + m.b + groupH * opts.cats.length;
+      const max = opts.max || Math.max(...opts.cats.flatMap((c) => c.values)) || 1;
+      const labelRoom = 76;
+      const x = scale(0, max, m.l, W - m.r - labelRoom);
+      const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opts.ariaLabel || "" });
+      opts.cats.forEach((c, i) => {
+        const top = m.t + i * groupH;
+        svg.append(s("text", { x: 0, y: top + 15, class: "t-ink", text: c.label }));
+        c.values.forEach((val, j) => {
+          const y0 = top + labelH + j * (bh + gap), wv = Math.max(0, x(val) - x(0));
+          const r = Math.min(4, wv / 2, bh / 2);
+          const path = `M${x(0)},${y0} h${Math.max(0, wv - r)} a${r},${r} 0 0 1 ${r},${r} v${bh - 2 * r} a${r},${r} 0 0 1 ${-r},${r} h${-Math.max(0, wv - r)} z`;
+          const se = opts.series[j];
+          const grp = s("g", { class: "row", tabindex: 0, "aria-label": `${c.label}, ${se.name}: ${opts.fmt(val)}` });
+          grp.append(s("rect", { class: "hit", x: 0, y: y0 - 1, width: W, height: bh + 2 }));
+          grp.append(s("path", { d: path, fill: se.color }));
+          grp.append(s("text", { x: x(0) + wv + 6, y: y0 + bh / 2 + 4.5, class: j === n - 1 ? "t-strong" : "t-ink", text: opts.fmt(val) }));
+          const content = { title: c.label, rows: opts.series.map((ss, k) => ({ color: ss.color, value: opts.fmt(c.values[k]), label: ss.name })), note: c.tip };
+          grp.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, content));
+          grp.addEventListener("pointerleave", hideTip);
+          grp.addEventListener("focus", () => tipAtEl(grp, content)); grp.addEventListener("blur", hideTip);
+          svg.append(grp);
+        });
+      });
+      root.append(svg);
+    });
+  }
+
+  /* ---------- theme toggle ---------- */
+  function initTheme(btn) {
+    const set = (t) => { document.documentElement.setAttribute("data-theme", t); btn.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode"); btn.setAttribute("aria-pressed", String(t === "dark")); rerenderAll(); };
+    btn.addEventListener("click", () => set(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+    set("light");
+  }
+
+  return { h, s, v, fmt, minus, scale, ticks, niceDomain, showTip, hideTip, tipAtEl, mount, rerenderAll, legend, seg, dataTable, lineChart, forest, bars, initTheme };
+})();
+
+const DATA = {"prices":[{"segment":"Casual classic","old":2.38,"new":5.13,"change":116.0,"minutes":27.0},{"segment":"Casual e-bike","old":3.37,"new":6.52,"change":94.0,"minutes":15.3},{"segment":"Member classic","old":0.05,"new":0.05,"change":0.0,"minutes":12.6},{"segment":"Member e-bike","old":1.22,"new":1.83,"change":50.0,"minutes":11.7}],"effects":[{"area":"MD","segment":"Member e-bike","window":"Jul 18-31 vs Aug 1-14, 2025","est":-58.8,"lo":-63.5,"hi":-53.5,"p":0.0},{"area":"MD","segment":"Casual e-bike","window":"Jul 18-31 vs Aug 1-14, 2025","est":-21.2,"lo":-29.2,"hi":-12.3,"p":0.0},{"area":"MD","segment":"Casual classic","window":"Jul 18-31 vs Aug 1-14, 2025","est":-0.2,"lo":-8.6,"hi":8.9,"p":0.961},{"area":"VA","segment":"Member e-bike","window":"Jul 18-31 vs Aug 1-14, 2025","est":-44.6,"lo":-49.9,"hi":-38.8,"p":0.0},{"area":"VA","segment":"Casual e-bike","window":"Jul 18-31 vs Aug 1-14, 2025","est":13.3,"lo":-1.0,"hi":29.6,"p":0.07},{"area":"VA","segment":"Casual classic","window":"Jul 18-31 vs Aug 1-14, 2025","est":-4.5,"lo":-9.0,"hi":0.2,"p":0.062},{"area":"MD + VA","segment":"Member e-bike","window":"Jul 18-31 vs Aug 1-14, 2025","est":-47.6,"lo":-52.0,"hi":-42.8,"p":0.0},{"area":"MD + VA","segment":"Casual e-bike","window":"Jul 18-31 vs Aug 1-14, 2025","est":1.9,"lo":-9.4,"hi":14.5,"p":0.757},{"area":"MD + VA","segment":"Casual classic","window":"Jul 18-31 vs Aug 1-14, 2025","est":-3.2,"lo":-7.7,"hi":1.5,"p":0.178},{"area":"DC","segment":"Member e-bike","window":"Jul 18-31 vs Aug 1-6, 2025","est":-21.7,"lo":-26.5,"hi":-16.6,"p":0.0},{"area":"DC","segment":"Casual e-bike","window":"Jul 18-31 vs Aug 1-6, 2025","est":-4.6,"lo":-10.4,"hi":1.5,"p":0.137},{"area":"DC","segment":"Casual classic","window":"Jul 18-31 vs Aug 1-6, 2025","est":-3.4,"lo":-9.5,"hi":3.1,"p":0.297}],"revenue":[{"area":"DC","segment":"Member e-bike","trips":201921,"cf_trips":257822.0,"revenue":362250.0,"cf_revenue":308359.0},{"area":"DC","segment":"Casual e-bike","trips":90664,"cf_trips":95060.0,"revenue":572631.0,"cf_revenue":311634.0},{"area":"DC","segment":"Casual classic","trips":61236,"cf_trips":63405.0,"revenue":305605.0,"cf_revenue":147747.0},{"area":"DC","segment":"Member classic","trips":126819,"cf_trips":126819.0,"revenue":6098.0,"cf_revenue":6098.0},{"area":"MD","segment":"Member e-bike","trips":5770,"cf_trips":11009.0,"revenue":13131.0,"cf_revenue":16703.0},{"area":"MD","segment":"Casual e-bike","trips":7195,"cf_trips":7063.0,"revenue":50502.0,"cf_revenue":25284.0},{"area":"MD","segment":"Casual classic","trips":2427,"cf_trips":2508.0,"revenue":16732.0,"cf_revenue":7435.0},{"area":"MD","segment":"Member classic","trips":2597,"cf_trips":2597.0,"revenue":285.0,"cf_revenue":285.0},{"area":"VA","segment":"Member e-bike","trips":21206,"cf_trips":40461.0,"revenue":43503.0,"cf_revenue":55335.0},{"area":"VA","segment":"Casual e-bike","trips":13559,"cf_trips":13311.0,"revenue":103375.0,"cf_revenue":51100.0},{"area":"VA","segment":"Casual classic","trips":12225,"cf_trips":12632.0,"revenue":66866.0,"cf_revenue":31452.0},{"area":"VA","segment":"Member classic","trips":18948,"cf_trips":18948.0,"revenue":1366.0,"cf_revenue":1366.0}],"total":{"revenue":1542344.0,"cf_revenue":962796.0,"revenue_change_pct":60.2,"ride_change_pct":-13.4,"trips":564567,"cf_trips":651636.0},"daily":{"dates":["2025-07-01","2025-07-02","2025-07-03","2025-07-04","2025-07-05","2025-07-06","2025-07-07","2025-07-08","2025-07-09","2025-07-10","2025-07-11","2025-07-12","2025-07-13","2025-07-14","2025-07-15","2025-07-16","2025-07-17","2025-07-18","2025-07-19","2025-07-20","2025-07-21","2025-07-22","2025-07-23","2025-07-24","2025-07-25","2025-07-26","2025-07-27","2025-07-28","2025-07-29","2025-07-30","2025-07-31","2025-08-01","2025-08-02","2025-08-03","2025-08-04","2025-08-05","2025-08-06","2025-08-07","2025-08-08","2025-08-09","2025-08-10","2025-08-11","2025-08-12","2025-08-13","2025-08-14","2025-08-15","2025-08-16","2025-08-17","2025-08-18","2025-08-19","2025-08-20","2025-08-21","2025-08-22","2025-08-23","2025-08-24","2025-08-25","2025-08-26","2025-08-27","2025-08-28","2025-08-29","2025-08-30","2025-08-31","2025-09-01","2025-09-02","2025-09-03"],"series":{"DC|Member e-bike":[6318,8272,8391,6882,6411,6047,7351,7557,7325,8886,9340,7642,6903,6848,9252,8811,9219,9069,7271,7437,8280,8808,9130,9154,8690,8388,6533,8893,9066,9188,7984,7215,6694,6019,6744,6950,7232,7347,7234,6464,5968,6648,7149,6503,7582,7660,6970,5957,6315,7541,7987,7880,8310,7400,6418,7698,8582,8715,8739,8325,6343,6130,5639,7748,8864],"DC|Casual e-bike":[1778,2762,2988,3567,2920,2694,2161,2129,2156,3058,3504,3604,3065,2063,2970,2841,3355,3325,3571,3296,2740,2715,2973,3160,3366,4111,2953,2726,2847,3026,2558,3252,4018,3436,2639,2596,2806,2926,3600,4078,3489,2680,2740,2236,3207,3645,4384,3530,2355,2808,3047,3036,3697,4474,3602,2726,3032,3276,3349,4037,4401,4006,3229,2628,2932],"DC|Casual classic":[1445,2470,2874,5300,4318,2849,1789,1674,1564,2323,2627,3631,2451,1465,2398,1944,2374,2633,3697,3140,2606,2718,2696,2766,2437,3652,2371,2020,2033,2001,1462,2459,3932,3525,2030,2224,2111,2384,2577,3491,2815,1857,1831,1332,1731,1876,2711,2083,1495,1640,1588,1700,2061,2920,2138,1527,1717,1762,1719,2130,3183,3144,2089,1454,1655],"DC|Member classic":[4076,5516,5083,4223,3749,3577,4761,5008,4508,5550,5230,4136,3711,3816,5458,4904,5232,5003,4011,3947,5252,6170,5902,5899,4744,4183,3400,4680,5073,5104,4416,4702,4526,4290,4819,5531,5754,5362,4611,3963,3811,4468,5024,3956,4639,4277,3662,3198,3910,4470,4443,4517,4665,3936,4005,4701,5328,5258,4993,4379,3672,3437,3624,5340,5613],"MD + VA|Member e-bike":[1372,1889,1866,1780,1606,1622,1908,1784,1653,2012,2312,1829,1639,1749,2238,1893,2163,2033,1578,1609,2087,2053,2040,2002,1940,1644,1403,2111,2116,1864,1613,1128,987,974,1115,1194,1078,1009,1032,838,822,979,983,826,1011,1000,880,764,800,920,861,894,1014,835,857,946,1095,1051,1083,1026,801,795,749,1041,1062],"MD + VA|Casual e-bike":[435,691,773,1072,864,687,636,607,517,745,856,788,760,648,859,703,857,774,811,736,652,711,778,787,776,833,681,759,751,766,655,730,975,895,728,732,764,747,789,983,863,747,759,567,718,695,839,659,545,618,619,625,703,934,762,641,711,708,698,801,827,847,821,639,632],"MD + VA|Casual classic":[271,511,628,1417,797,678,439,336,347,515,603,816,620,340,573,438,481,497,840,785,528,515,568,583,487,688,446,438,410,470,360,500,903,906,480,419,452,442,535,887,700,406,463,284,407,444,648,460,310,409,366,392,552,879,666,400,460,417,465,519,780,768,725,309,315],"MD + VA|Member classic":[508,762,722,699,570,555,666,667,684,799,802,716,542,585,847,778,753,815,651,695,854,957,1013,873,710,601,447,751,781,773,673,757,733,730,824,873,897,829,796,758,605,708,805,639,754,691,716,525,734,781,814,883,813,617,656,814,951,921,921,734,668,639,679,750,820],"MD|Member e-bike":[423,593,621,472,473,427,559,548,508,615,648,471,534,512,665,583,585,525,344,427,551,572,551,586,584,440,340,563,558,442,377,297,232,229,298,281,270,227,253,193,149,239,215,153,187,189,185,147,146,185,185,174,186,177,165,202,221,195,190,230,171,155,151,205,177],"MD|Casual e-bike":[195,308,350,375,341,264,268,274,216,315,390,283,342,306,386,286,368,319,293,283,260,301,331,370,357,342,300,313,315,316,260,315,361,336,295,260,268,265,299,312,279,234,249,176,285,219,281,193,178,232,206,224,231,276,254,236,247,240,244,261,260,258,238,205,220],"MD|Casual classic":[41,88,86,153,130,103,85,50,57,68,90,111,96,50,59,68,72,63,97,128,77,65,81,74,73,105,77,54,68,74,44,89,120,151,79,49,68,85,76,124,146,73,77,48,71,86,116,68,53,69,56,82,84,118,90,66,88,86,109,68,120,109,103,37,40],"MD|Member classic":[52,75,63,74,54,51,76,69,80,69,81,80,63,59,77,85,78,65,59,81,115,87,74,100,84,79,49,90,98,71,63,75,84,98,80,105,102,101,79,93,76,88,98,86,79,128,96,55,80,106,84,93,113,91,82,81,120,123,101,90,79,80,101,87,88],"VA|Member e-bike":[949,1296,1245,1308,1133,1195,1349,1236,1145,1397,1664,1358,1105,1237,1573,1310,1578,1508,1234,1182,1536,1481,1489,1416,1356,1204,1063,1548,1558,1422,1236,831,755,745,817,913,808,782,779,645,673,740,768,673,824,811,695,617,654,735,676,720,828,658,692,744,874,856,893,796,630,640,598,836,885],"VA|Casual e-bike":[240,383,423,697,523,423,368,333,301,430,466,505,418,342,473,417,489,455,518,453,392,410,447,417,419,491,381,446,436,450,395,415,614,559,433,472,496,482,490,671,584,513,510,391,433,476,558,466,367,386,413,401,472,658,508,405,464,468,454,540,567,589,583,434,412],"VA|Casual classic":[230,423,542,1264,667,575,354,286,290,447,513,705,524,290,514,370,409,434,743,657,451,450,487,509,414,583,369,384,342,396,316,411,783,755,401,370,384,357,459,763,554,333,386,236,336,358,532,392,257,340,310,310,468,761,576,334,372,331,356,451,660,659,622,272,275],"VA|Member classic":[456,687,659,625,516,504,590,598,604,730,721,636,479,526,770,693,675,750,592,614,739,870,939,773,626,522,398,661,683,702,610,682,649,632,744,768,795,728,717,665,529,620,707,553,675,563,620,470,654,675,730,790,700,526,574,733,831,798,820,644,589,559,578,663,732]}},"scenarios":{"2-week|DC|Member e-bike":[{"rate":0.08,"trips":294940.0,"revenue":282201.0,"label":""},{"rate":0.09,"trips":274727.0,"revenue":295719.0,"label":""},{"rate":0.1,"trips":257822.0,"revenue":308359.0,"label":"old"},{"rate":0.11,"trips":243428.0,"revenue":320258.0,"label":""},{"rate":0.12,"trips":230990.0,"revenue":331521.0,"label":""},{"rate":0.13,"trips":220111.0,"revenue":342232.0,"label":""},{"rate":0.14,"trips":210495.0,"revenue":352457.0,"label":""},{"rate":0.15,"trips":201921.0,"revenue":362250.0,"label":"current"},{"rate":0.16,"trips":194217.0,"revenue":371658.0,"label":""},{"rate":0.17,"trips":187248.0,"revenue":380717.0,"label":""},{"rate":0.18,"trips":180907.0,"revenue":389461.0,"label":""},{"rate":0.19,"trips":175106.0,"revenue":397916.0,"label":""},{"rate":0.2,"trips":169775.0,"revenue":406107.0,"label":""},{"rate":0.21,"trips":164855.0,"revenue":414055.0,"label":""},{"rate":0.22,"trips":160297.0,"revenue":421778.0,"label":""}],"2-week|DC|Casual e-bike":[{"rate":0.12,"trips":96093.0,"revenue":271234.0,"label":""},{"rate":0.13,"trips":95730.0,"revenue":284750.0,"label":""},{"rate":0.14,"trips":95387.0,"revenue":298215.0,"label":""},{"rate":0.15,"trips":95060.0,"revenue":311634.0,"label":"old"},{"rate":0.16,"trips":94750.0,"revenue":325007.0,"label":""},{"rate":0.17,"trips":94454.0,"revenue":338338.0,"label":""},{"rate":0.18,"trips":94171.0,"revenue":351628.0,"label":""},{"rate":0.19,"trips":93901.0,"revenue":364880.0,"label":""},{"rate":0.2,"trips":93641.0,"revenue":378093.0,"label":""},{"rate":0.21,"trips":93392.0,"revenue":391271.0,"label":""},{"rate":0.22,"trips":93152.0,"revenue":404415.0,"label":""},{"rate":0.23,"trips":92921.0,"revenue":417525.0,"label":""},{"rate":0.24,"trips":92698.0,"revenue":430603.0,"label":""},{"rate":0.25,"trips":92483.0,"revenue":443651.0,"label":""},{"rate":0.26,"trips":92275.0,"revenue":456669.0,"label":""},{"rate":0.27,"trips":92074.0,"revenue":469658.0,"label":""},{"rate":0.28,"trips":91879.0,"revenue":482619.0,"label":""},{"rate":0.29,"trips":91690.0,"revenue":495552.0,"label":""},{"rate":0.3,"trips":91507.0,"revenue":508460.0,"label":""},{"rate":0.31,"trips":91329.0,"revenue":521342.0,"label":""},{"rate":0.32,"trips":91156.0,"revenue":534200.0,"label":""},{"rate":0.33,"trips":90987.0,"revenue":547033.0,"label":""},{"rate":0.34,"trips":90823.0,"revenue":559843.0,"label":""},{"rate":0.35,"trips":90664.0,"revenue":572631.0,"label":"current"},{"rate":0.36,"trips":90509.0,"revenue":585396.0,"label":""},{"rate":0.37,"trips":90357.0,"revenue":598139.0,"label":""},{"rate":0.38,"trips":90209.0,"revenue":610862.0,"label":""},{"rate":0.39,"trips":90065.0,"revenue":623564.0,"label":""},{"rate":0.4,"trips":89924.0,"revenue":636245.0,"label":""},{"rate":0.41,"trips":89786.0,"revenue":648907.0,"label":""},{"rate":0.42,"trips":89651.0,"revenue":661550.0,"label":""},{"rate":0.43,"trips":89519.0,"revenue":674174.0,"label":""},{"rate":0.44,"trips":89390.0,"revenue":686780.0,"label":""},{"rate":0.45,"trips":89264.0,"revenue":699368.0,"label":""}],"2-week|MD + VA|Member e-bike":[{"rate":0.08,"trips":73445.0,"revenue":82236.0,"label":""},{"rate":0.09,"trips":60878.0,"revenue":76685.0,"label":""},{"rate":0.1,"trips":51470.0,"revenue":72038.0,"label":"old"},{"rate":0.11,"trips":44218.0,"revenue":68077.0,"label":""},{"rate":0.12,"trips":38494.0,"revenue":64651.0,"label":""},{"rate":0.13,"trips":33884.0,"revenue":61653.0,"label":""},{"rate":0.14,"trips":30111.0,"revenue":59000.0,"label":""},{"rate":0.15,"trips":26976.0,"revenue":56634.0,"label":"current"},{"rate":0.16,"trips":24340.0,"revenue":54506.0,"label":""},{"rate":0.17,"trips":22099.0,"revenue":52581.0,"label":""},{"rate":0.18,"trips":20175.0,"revenue":50827.0,"label":""},{"rate":0.19,"trips":18510.0,"revenue":49223.0,"label":""},{"rate":0.2,"trips":17057.0,"revenue":47747.0,"label":""},{"rate":0.21,"trips":15781.0,"revenue":46385.0,"label":""},{"rate":0.22,"trips":14654.0,"revenue":45122.0,"label":""}],"2-week|MD + VA|Casual e-bike":[{"rate":0.12,"trips":20287.0,"revenue":64903.0,"label":""},{"rate":0.13,"trips":20318.0,"revenue":68725.0,"label":""},{"rate":0.14,"trips":20347.0,"revenue":72552.0,"label":""},{"rate":0.15,"trips":20375.0,"revenue":76384.0,"label":"old"},{"rate":0.16,"trips":20401.0,"revenue":80222.0,"label":""},{"rate":0.17,"trips":20426.0,"revenue":84064.0,"label":""},{"rate":0.18,"trips":20450.0,"revenue":87911.0,"label":""},{"rate":0.19,"trips":20473.0,"revenue":91762.0,"label":""},{"rate":0.2,"trips":20495.0,"revenue":95618.0,"label":""},{"rate":0.21,"trips":20517.0,"revenue":99478.0,"label":""},{"rate":0.22,"trips":20537.0,"revenue":103342.0,"label":""},{"rate":0.23,"trips":20557.0,"revenue":107209.0,"label":""},{"rate":0.24,"trips":20577.0,"revenue":111080.0,"label":""},{"rate":0.25,"trips":20595.0,"revenue":114955.0,"label":""},{"rate":0.26,"trips":20613.0,"revenue":118833.0,"label":""},{"rate":0.27,"trips":20631.0,"revenue":122715.0,"label":""},{"rate":0.28,"trips":20648.0,"revenue":126600.0,"label":""},{"rate":0.29,"trips":20664.0,"revenue":130488.0,"label":""},{"rate":0.3,"trips":20680.0,"revenue":134379.0,"label":""},{"rate":0.31,"trips":20696.0,"revenue":138273.0,"label":""},{"rate":0.32,"trips":20711.0,"revenue":142170.0,"label":""},{"rate":0.33,"trips":20726.0,"revenue":146069.0,"label":""},{"rate":0.34,"trips":20740.0,"revenue":149972.0,"label":""},{"rate":0.35,"trips":20754.0,"revenue":153877.0,"label":"current"},{"rate":0.36,"trips":20768.0,"revenue":157785.0,"label":""},{"rate":0.37,"trips":20781.0,"revenue":161695.0,"label":""},{"rate":0.38,"trips":20794.0,"revenue":165608.0,"label":""},{"rate":0.39,"trips":20807.0,"revenue":169523.0,"label":""},{"rate":0.4,"trips":20820.0,"revenue":173440.0,"label":""},{"rate":0.41,"trips":20832.0,"revenue":177360.0,"label":""},{"rate":0.42,"trips":20844.0,"revenue":181283.0,"label":""},{"rate":0.43,"trips":20856.0,"revenue":185207.0,"label":""},{"rate":0.44,"trips":20867.0,"revenue":189134.0,"label":""},{"rate":0.45,"trips":20878.0,"revenue":193062.0,"label":""}],"4-week|DC|Member e-bike":[{"rate":0.08,"trips":430641.0,"revenue":412042.0,"label":""},{"rate":0.09,"trips":373666.0,"revenue":402218.0,"label":""},{"rate":0.1,"trips":329117.0,"revenue":393629.0,"label":"old"},{"rate":0.11,"trips":293412.0,"revenue":386017.0,"label":""},{"rate":0.12,"trips":264208.0,"revenue":379196.0,"label":""},{"rate":0.13,"trips":239918.0,"revenue":373028.0,"label":""},{"rate":0.14,"trips":219424.0,"revenue":367407.0,"label":""},{"rate":0.15,"trips":201921.0,"revenue":362250.0,"label":"current"},{"rate":0.16,"trips":186814.0,"revenue":357492.0,"label":""},{"rate":0.17,"trips":173655.0,"revenue":353079.0,"label":""},{"rate":0.18,"trips":162098.0,"revenue":348968.0,"label":""},{"rate":0.19,"trips":151875.0,"revenue":345124.0,"label":""},{"rate":0.2,"trips":142773.0,"revenue":341516.0,"label":""},{"rate":0.21,"trips":134622.0,"revenue":338119.0,"label":""},{"rate":0.22,"trips":127283.0,"revenue":334912.0,"label":""}],"4-week|DC|Casual e-bike":[{"rate":0.12,"trips":128021.0,"revenue":361355.0,"label":""},{"rate":0.13,"trips":125179.0,"revenue":372345.0,"label":""},{"rate":0.14,"trips":122537.0,"revenue":383097.0,"label":""},{"rate":0.15,"trips":120072.0,"revenue":393627.0,"label":"old"},{"rate":0.16,"trips":117764.0,"revenue":403950.0,"label":""},{"rate":0.17,"trips":115599.0,"revenue":414079.0,"label":""},{"rate":0.18,"trips":113560.0,"revenue":424026.0,"label":""},{"rate":0.19,"trips":111637.0,"revenue":433801.0,"label":""},{"rate":0.2,"trips":109818.0,"revenue":443413.0,"label":""},{"rate":0.21,"trips":108095.0,"revenue":452872.0,"label":""},{"rate":0.22,"trips":106458.0,"revenue":462185.0,"label":""},{"rate":0.23,"trips":104901.0,"revenue":471359.0,"label":""},{"rate":0.24,"trips":103418.0,"revenue":480401.0,"label":""},{"rate":0.25,"trips":102002.0,"revenue":489318.0,"label":""},{"rate":0.26,"trips":100649.0,"revenue":498115.0,"label":""},{"rate":0.27,"trips":99354.0,"revenue":506796.0,"label":""},{"rate":0.28,"trips":98113.0,"revenue":515368.0,"label":""},{"rate":0.29,"trips":96923.0,"revenue":523834.0,"label":""},{"rate":0.3,"trips":95779.0,"revenue":532198.0,"label":""},{"rate":0.31,"trips":94679.0,"revenue":540465.0,"label":""},{"rate":0.32,"trips":93619.0,"revenue":548639.0,"label":""},{"rate":0.33,"trips":92599.0,"revenue":556722.0,"label":""},{"rate":0.34,"trips":91614.0,"revenue":564719.0,"label":""},{"rate":0.35,"trips":90664.0,"revenue":572631.0,"label":"current"},{"rate":0.36,"trips":89746.0,"revenue":580462.0,"label":""},{"rate":0.37,"trips":88858.0,"revenue":588215.0,"label":""},{"rate":0.38,"trips":87998.0,"revenue":595892.0,"label":""},{"rate":0.39,"trips":87166.0,"revenue":603495.0,"label":""},{"rate":0.4,"trips":86360.0,"revenue":611028.0,"label":""},{"rate":0.41,"trips":85577.0,"revenue":618491.0,"label":""},{"rate":0.42,"trips":84818.0,"revenue":625888.0,"label":""},{"rate":0.43,"trips":84081.0,"revenue":633219.0,"label":""},{"rate":0.44,"trips":83365.0,"revenue":640488.0,"label":""},{"rate":0.45,"trips":82669.0,"revenue":647695.0,"label":""}],"4-week|MD + VA|Member e-bike":[{"rate":0.08,"trips":100185.0,"revenue":112176.0,"label":""},{"rate":0.09,"trips":78349.0,"revenue":98693.0,"label":""},{"rate":0.1,"trips":62882.0,"revenue":88010.0,"label":"old"},{"rate":0.11,"trips":51538.0,"revenue":79347.0,"label":""},{"rate":0.12,"trips":42979.0,"revenue":72184.0,"label":""},{"rate":0.13,"trips":36366.0,"revenue":66168.0,"label":""},{"rate":0.14,"trips":31154.0,"revenue":61046.0,"label":""},{"rate":0.15,"trips":26976.0,"revenue":56634.0,"label":"current"},{"rate":0.16,"trips":23576.0,"revenue":52796.0,"label":""},{"rate":0.17,"trips":20774.0,"revenue":49428.0,"label":""},{"rate":0.18,"trips":18438.0,"revenue":46450.0,"label":""},{"rate":0.19,"trips":16470.0,"revenue":43798.0,"label":""},{"rate":0.2,"trips":14798.0,"revenue":41423.0,"label":""},{"rate":0.21,"trips":13365.0,"revenue":39282.0,"label":""},{"rate":0.22,"trips":12128.0,"revenue":37345.0,"label":""}],"4-week|MD + VA|Casual e-bike":[{"rate":0.12,"trips":25427.0,"revenue":81345.0,"label":""},{"rate":0.13,"trips":25087.0,"revenue":84855.0,"label":""},{"rate":0.14,"trips":24769.0,"revenue":88320.0,"label":""},{"rate":0.15,"trips":24471.0,"revenue":91742.0,"label":"old"},{"rate":0.16,"trips":24190.0,"revenue":95123.0,"label":""},{"rate":0.17,"trips":23926.0,"revenue":98467.0,"label":""},{"rate":0.18,"trips":23675.0,"revenue":101775.0,"label":""},{"rate":0.19,"trips":23438.0,"revenue":105049.0,"label":""},{"rate":0.2,"trips":23212.0,"revenue":108290.0,"label":""},{"rate":0.21,"trips":22997.0,"revenue":111502.0,"label":""},{"rate":0.22,"trips":22791.0,"revenue":114684.0,"label":""},{"rate":0.23,"trips":22595.0,"revenue":117838.0,"label":""},{"rate":0.24,"trips":22408.0,"revenue":120965.0,"label":""},{"rate":0.25,"trips":22228.0,"revenue":124067.0,"label":""},{"rate":0.26,"trips":22055.0,"revenue":127144.0,"label":""},{"rate":0.27,"trips":21889.0,"revenue":130198.0,"label":""},{"rate":0.28,"trips":21729.0,"revenue":133229.0,"label":""},{"rate":0.29,"trips":21575.0,"revenue":136238.0,"label":""},{"rate":0.3,"trips":21426.0,"revenue":139227.0,"label":""},{"rate":0.31,"trips":21283.0,"revenue":142195.0,"label":""},{"rate":0.32,"trips":21144.0,"revenue":145143.0,"label":""},{"rate":0.33,"trips":21010.0,"revenue":148072.0,"label":""},{"rate":0.34,"trips":20880.0,"revenue":150984.0,"label":""},{"rate":0.35,"trips":20754.0,"revenue":153877.0,"label":"current"},{"rate":0.36,"trips":20632.0,"revenue":156753.0,"label":""},{"rate":0.37,"trips":20513.0,"revenue":159612.0,"label":""},{"rate":0.38,"trips":20398.0,"revenue":162455.0,"label":""},{"rate":0.39,"trips":20287.0,"revenue":165283.0,"label":""},{"rate":0.4,"trips":20178.0,"revenue":168095.0,"label":""},{"rate":0.41,"trips":20072.0,"revenue":170892.0,"label":""},{"rate":0.42,"trips":19969.0,"revenue":173675.0,"label":""},{"rate":0.43,"trips":19869.0,"revenue":176443.0,"label":""},{"rate":0.44,"trips":19771.0,"revenue":179198.0,"label":""},{"rate":0.45,"trips":19676.0,"revenue":181939.0,"label":""}]},"elasticity":{"2-week|DC|Member e-bike":-0.6,"2-week|DC|Casual e-bike":-0.07,"2-week|MD + VA|Member e-bike":-1.59,"2-week|MD + VA|Casual e-bike":0.03,"4-week|DC|Member e-bike":-1.2,"4-week|DC|Casual e-bike":-0.43,"4-week|MD + VA|Member e-bike":-2.09,"4-week|MD + VA|Casual e-bike":-0.24},"ride_length":{"Classic":{"pre":14.7,"post":14.7},"E-bike":{"pre":15.8,"post":13.5}},"surge":[{"comparison":"DC vs MD + VA (trips not ending in DC)","segment":"All rides","est":12.6,"lo":9.1,"hi":16.2,"p":0.0},{"comparison":"DC vs MD + VA (trips not ending in DC)","segment":"Member classic","est":-4.7,"lo":-12.2,"hi":3.5,"p":0.254},{"comparison":"DC vs MD (trips not ending in DC)","segment":"All rides","est":24.5,"lo":15.9,"hi":33.7,"p":0.0},{"comparison":"DC vs MD (trips not ending in DC)","segment":"Member classic","est":-19.2,"lo":-27.5,"hi":-10.1,"p":0.0}]};
+/* Page logic for the bikeshare pricing dashboard. All numbers come from DATA (built by src/05_build_dashboard.py). */
+(() => {
+  const { h, fmt } = K;
+  const $ = (id) => document.getElementById(id);
+  const dollars = (x) => "$" + x.toFixed(2);
+  const sig = (e) => e.lo > 0 || e.hi < 0;
+  const AREA_NAME = { "MD + VA": "Maryland + Virginia", MD: "Maryland", VA: "Virginia", DC: "DC", All: "the whole region" };
+
+  K.initTheme($("theme"));
+
+  /* ---------- KPIs ---------- */
+  const T = DATA.total;
+  const eff = (area, seg) => DATA.effects.find((e) => e.area === area && e.segment === seg);
+  const mdvaMember = eff("MD + VA", "Member e-bike"), mdvaCE = eff("MD + VA", "Casual e-bike"), mdvaCC = eff("MD + VA", "Casual classic");
+  const kpi = (cls, label, value, note) => h("div", { class: "kpi " + cls }, h("p", { class: "label", text: label }), h("p", { class: "value", text: value }), note ? h("p", { class: "note", text: note }) : null);
+  $("h1-rides").textContent = Math.abs(Math.round(T.ride_change_pct)) + "%";
+  $("h1-rev").textContent = Math.round(T.revenue_change_pct) + "%";
+  $("kpis").append(
+    kpi("hero-kpi", "More money from ride fees", fmt.spct(T.revenue_change_pct, 0), `${fmt.money(T.revenue)} in Aug 1–28, vs ${fmt.money(T.cf_revenue)} at the old prices`),
+    kpi("", "Member e-bike rides (suburbs)", fmt.spct(mdvaMember.est, 0), "After a 50% price rise, first two weeks"),
+    kpi("", "Casual rides, despite ~2× fares", "≈ 0%", `E-bike ${fmt.spct(mdvaCE.est, 1)}, classic ${fmt.spct(mdvaCC.est, 1)}: no clear change`),
+  );
+
+  /* ---------- 1. Prices ---------- */
+  const PR = DATA.prices.slice().sort((a, b) => b.change - a.change);
+  $("prices-legend").append(K.legend([{ name: "Old prices", color: "var(--ref)", kind: "rect" }, { name: "New prices (from Aug 1)", color: "var(--c1)", kind: "rect" }]));
+  K.bars($("prices-chart"), {
+    ariaLabel: "Average fee per ride, old vs new prices, by rider and bike type.",
+    series: [{ name: "Old prices", color: "var(--ref)" }, { name: "New prices", color: "var(--c1)" }],
+    cats: PR.map((p) => ({ label: `${p.segment}  ·  ${p.change > 0 ? "+" + p.change + "%" : "no change"}`, values: [p.old, p.new], tip: `Average ride: ${p.minutes} minutes` })),
+    fmt: dollars,
+  });
+  $("prices-table").append(K.dataTable("Average fee per ride, Aug 1–28, 2025 rides", [
+    { label: "Ride type", get: (p) => p.segment }, { label: "Old prices", num: true, get: (p) => dollars(p.old) },
+    { label: "New prices", num: true, get: (p) => dollars(p.new) }, { label: "Change", num: true, get: (p) => fmt.spct(p.change, 0) },
+    { label: "Average minutes", num: true, get: (p) => p.minutes.toFixed(1) }], PR));
+
+  /* ---------- 2. Rider reaction: effect sizes and daily rides, one area control ---------- */
+  const priceChange = Object.fromEntries(DATA.prices.map((p) => [p.segment, p.change]));
+  const dates = DATA.daily.dates.map((d) => Date.parse(d + "T00:00:00Z"));
+  const AUG1 = Date.parse("2025-08-01T00:00:00Z"), AUG7 = Date.parse("2025-08-07T00:00:00Z");
+  const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  let reactView = "effect", reactArea = "MD + VA";
+  function drawEffect(el, legend, take, table) {
+    const list = DATA.effects.filter((e) => e.area === reactArea);
+    $("react-note").textContent = "Change in rides in the two weeks after prices rose, compared with members' classic rides. The line around each dot is the likely range.";
+    legend.append(K.legend([{ name: "Fewer rides", color: "var(--down)", kind: "dot" }, { name: "More rides", color: "var(--up)", kind: "dot" }, { name: "No clear change", color: "var(--muted-mark)", kind: "dot" }]));
+    K.forest(el, {
+      ariaLabel: `Change in rides after the price rise in ${AREA_NAME[reactArea]}, by ride type, with 95% confidence intervals.`,
+      rows: list.map((e) => ({ label: e.segment, sub: `price +${priceChange[e.segment]}%`, est: e.est, lo: e.lo, hi: e.hi, color: e.est < 0 ? "var(--down)" : "var(--up)", muted: !sig(e), tip: `${e.window}. ${sig(e) ? "Clear change (statistically significant)." : "No clear change (not statistically significant)."}` })),
+      fmt: (x) => fmt.spct(x, 1), tickFmt: (x) => fmt.spct(x, 0), xDomain: [-70, 35],
+    });
+    const m = list.find((e) => e.segment === "Member e-bike");
+    const casual = list.filter((e) => e.segment !== "Member e-bike");
+    const casualText = casual.every((e) => !sig(e)) ? "casual rides showed no clear change" : "casual rides: " + casual.map((e) => `${e.segment.toLowerCase()} ${fmt.spct(e.est, 0)}${sig(e) ? "" : " (not clear)"}`).join(", ");
+    take.append(h("strong", { text: `${AREA_NAME[reactArea]}: ` }), `member e-bike rides fell ${fmt.num(Math.abs(m.est), 0)}% after a 50% price rise, while ${casualText}.` + (reactArea === "DC" ? " DC is measured only through August 6, before the surge." : ""));
+    table.append(K.dataTable(`Change in rides vs. member classic, ${AREA_NAME[reactArea]}`, [
+      { label: "Ride type", get: (e) => e.segment }, { label: "Window", get: (e) => e.window }, { label: "Change", num: true, get: (e) => fmt.spct(e.est, 1) },
+      { label: "95% interval", num: true, get: (e) => `${fmt.spct(e.lo, 1)} to ${fmt.spct(e.hi, 1)}` }, { label: "p-value", num: true, get: (e) => e.p < 0.001 ? "< 0.001" : e.p.toFixed(3) }], list));
+  }
+  function drawDaily(el, legend, take, table) {
+    const eb = DATA.daily.series[`${reactArea}|Member e-bike`], cl = DATA.daily.series[`${reactArea}|Member classic`];
+    $("react-note").textContent = "Members' rides per day, July 1 – September 3, 2025. If weather or the surge were the cause, both lines would fall together. Hover to read each day.";
+    legend.append(K.legend([{ name: "E-bike (price +50%)", color: "var(--c1)" }, { name: "Classic (price unchanged)", color: "var(--ref)", kind: "dash" }]));
+    K.lineChart(el, {
+      ariaLabel: `Daily member rides in ${AREA_NAME[reactArea]}, July 1 to September 3, 2025, e-bike vs classic.`,
+      height: 320, zero: true, xType: "time",
+      series: [
+        { name: "Member e-bike", color: "var(--c1)", pts: dates.map((d, i) => [d, eb[i]]) },
+        { name: "Member classic", color: "var(--ref)", dash: true, pts: dates.map((d, i) => [d, cl[i]]) },
+      ],
+      markers: [{ x: AUG1, label: "New prices", anchor: "end" }, { x: AUG7, label: "DC surge begins" }],
+      xFmt: fmt.dayLong, xTickFmt: fmt.day, yFmt: (y) => fmt.num(y), yTickFmt: fmt.compact,
+      xTicks: (narrow) => ["2025-07-01", "2025-07-15", "2025-08-01", "2025-08-15", "2025-09-01"].filter((_, i) => !narrow || i % 2 === 0).map((d) => Date.parse(d + "T00:00:00Z")),
+      tipNote: (x) => x >= AUG1 ? "New prices in effect" : "Old prices",
+    });
+    const i1 = dates.indexOf(AUG1), pre = (s) => s.slice(0, i1), post = (s) => s.slice(i1, i1 + 14);
+    const ch = (s) => (avg(post(s)) / avg(pre(s)) - 1) * 100;
+    take.append(h("strong", { text: `${AREA_NAME[reactArea]}: ` }), `from July to the first two weeks of August, member e-bike rides changed ${fmt.spct(ch(eb), 0)} while classic rides changed ${fmt.spct(ch(cl), 0)}.`);
+    table.append(K.dataTable(`Average daily member rides, ${AREA_NAME[reactArea]}`, [
+      { label: "Bike", get: (r) => r.name }, { label: "July 1–31", num: true, get: (r) => fmt.num(avg(pre(r.s))) },
+      { label: "August 1–14", num: true, get: (r) => fmt.num(avg(post(r.s))) }, { label: "Change", num: true, get: (r) => fmt.spct(ch(r.s), 0) }],
+      [{ name: "Member e-bike", s: eb }, { name: "Member classic", s: cl }]));
+  }
+  function drawReact() {
+    const legend = $("react-legend"), take = $("react-takeaway"), table = $("react-table"), wrap = $("react-chart");
+    [legend, take, table, wrap].forEach((e) => e.replaceChildren());
+    const el = h("div", { class: "chart" }); wrap.append(el);
+    (reactView === "effect" ? drawEffect : drawDaily)(el, legend, take, table);
+  }
+  $("react-controls").append(
+    K.seg("View", [["effect", "Change in rides"], ["daily", "Day by day"]], reactView, (v) => { reactView = v; drawReact(); }),
+    K.seg("Area", [["MD + VA", "Suburbs (MD + VA)"], ["MD", "Maryland"], ["VA", "Virginia"], ["DC", "DC"]], reactArea, (v) => { reactArea = v; drawReact(); }),
+  );
+  drawReact();
+
+  /* ---------- 4. Revenue ---------- */
+  const SEGS = ["Casual e-bike", "Casual classic", "Member e-bike", "Member classic"];
+  let revArea = "All";
+  $("revenue-legend").append(K.legend([{ name: "If prices hadn't changed (estimate)", color: "var(--ref)", kind: "rect" }, { name: "What the new prices earned", color: "var(--c1)", kind: "rect" }]));
+  const revWrap = h("div"); $("revenue-chart").append(revWrap);
+  function revRows(area) {
+    return SEGS.map((seg) => {
+      const rs = DATA.revenue.filter((x) => x.segment === seg && (area === "All" || x.area === area));
+      const sum = (k) => rs.reduce((a, x) => a + x[k], 0);
+      return { segment: seg, revenue: sum("revenue"), cf_revenue: sum("cf_revenue"), trips: sum("trips"), cf_trips: sum("cf_trips") };
+    });
+  }
+  function drawRevenue() {
+    const rs = revRows(revArea);
+    revWrap.replaceChildren(); const el = h("div", { class: "chart" }); revWrap.append(el);
+    K.bars(el, {
+      ariaLabel: `Ride-fee revenue by ride type in ${AREA_NAME[revArea]}, actual vs old prices.`,
+      series: [{ name: "At old prices", color: "var(--ref)" }, { name: "Actual, new prices", color: "var(--c1)" }],
+      cats: rs.map((r) => ({ label: r.segment, values: [r.cf_revenue, r.revenue], tip: `${fmt.num(r.trips)} rides (vs. ${fmt.num(r.cf_trips)} at old prices)` })),
+      fmt: fmt.money,
+    });
+    const rev = rs.reduce((a, r) => a + r.revenue, 0), cf = rs.reduce((a, r) => a + r.cf_revenue, 0);
+    const tr = rs.reduce((a, r) => a + r.trips, 0), ctr = rs.reduce((a, r) => a + r.cf_trips, 0);
+    const casual = rs.filter((r) => r.segment.startsWith("Casual")).reduce((a, r) => a + r.revenue - r.cf_revenue, 0);
+    const t = $("revenue-takeaway"); t.replaceChildren(h("strong", { text: `${revArea === "All" ? "Whole region" : AREA_NAME[revArea]}: ` }),
+      `${fmt.spct((rev / cf - 1) * 100, 0)} money (${fmt.money(rev)} vs. ${fmt.money(cf)}) from ${fmt.spct((tr / ctr - 1) * 100, 0)} rides. Casual riders brought ${fmt.money(casual)} of the extra ${fmt.money(rev - cf)}.`);
+    $("revenue-table").replaceChildren(K.dataTable(`Ride-fee revenue, Aug 1–28, 2025, ${AREA_NAME[revArea]}`, [
+      { label: "Ride type", get: (r) => r.segment }, { label: "Actual revenue", num: true, get: (r) => "$" + fmt.num(r.revenue) },
+      { label: "At old prices", num: true, get: (r) => "$" + fmt.num(r.cf_revenue) }, { label: "Revenue change", num: true, get: (r) => r.cf_revenue ? fmt.spct((r.revenue / r.cf_revenue - 1) * 100, 0) : "" },
+      { label: "Rides", num: true, get: (r) => fmt.num(r.trips) }, { label: "Rides at old prices", num: true, get: (r) => fmt.num(r.cf_trips) }], rs));
+  }
+  $("revenue-controls").append(K.seg("Area", [["All", "Whole region"], ["DC", "DC"], ["MD", "Maryland"], ["VA", "Virginia"]], revArea, (v) => { revArea = v; drawRevenue(); }));
+  drawRevenue();
+
+  /* ---------- 5. Simulator ---------- */
+  let simArea = "MD + VA", simVer = "2-week";
+  const rate = $("rate");
+  $("sim-controls").append(
+    K.seg("Area", [["MD + VA", "Suburbs (MD + VA)"], ["DC", "DC"]], simArea, (v) => { simArea = v; drawSim(); }),
+    K.seg("Based on riders' reaction over", [["2-week", "2 weeks"], ["4-week", "4 weeks"]], simVer, (v) => { simVer = v; drawSim(); }),
+  );
+  $("sim-legend").append(K.legend([{ name: "Projected member e-bike revenue, 4 weeks", color: "var(--c1)" }]));
+  const simWrap = h("div"); $("sim-chart").append(simWrap);
+  function drawSim() {
+    const key = `${simVer}|${simArea}|Member e-bike`, curve = DATA.scenarios[key], e = DATA.elasticity[key];
+    const sel = +rate.value, pt = curve.find((c) => Math.abs(c.rate - sel) < 1e-9), cur = curve.find((c) => c.label === "current"), old = curve.find((c) => c.label === "old");
+    $("rate-val").textContent = `$${sel.toFixed(2)}/min`;
+    const out = $("sim-out"); out.replaceChildren(
+      kpi("", "Projected rides", fmt.compact(pt.trips), `${fmt.spct((pt.trips / cur.trips - 1) * 100, 0)} vs. the current $0.15 rate`),
+      kpi("", "Projected revenue", fmt.money(pt.revenue), `${fmt.spct((pt.revenue / cur.revenue - 1) * 100, 0)} vs. the current $0.15 rate`),
+      kpi("", "Price sensitivity (elasticity)", e.toFixed(2), Math.abs(e) < 1 ? "Mild: raising the price brings in more money" : "Strong: raising the price loses money"),
+    );
+    simWrap.replaceChildren(); const el = h("div", { class: "chart" }); simWrap.append(el);
+    K.lineChart(el, {
+      ariaLabel: `Projected member e-bike revenue by per-minute rate in ${AREA_NAME[simArea]}, using the ${simVer} response.`,
+      height: 300, zero: true,
+      series: [{ name: "Projected revenue", color: "var(--c1)", pts: curve.map((c) => [c.rate, c.revenue]) }],
+      dots: [
+        { x: old.rate, y: old.revenue, color: "var(--ref)", label: "Old $0.10", r: 5, dy: -12 },
+        { x: cur.rate, y: cur.revenue, color: "var(--ink)", label: "Current $0.15", r: 5, dy: 22 },
+        ...(Math.abs(sel - 0.15) > 1e-9 && Math.abs(sel - 0.10) > 1e-9 ? [{ x: sel, y: pt.revenue, color: "var(--c1)", label: "Your rate", r: 6, dy: -14, anchor: sel > 0.19 ? "end" : "start", dx: sel > 0.19 ? -10 : 10 }] : []),
+      ],
+      xFmt: (x) => `$${x.toFixed(2)} per minute`, xTickFmt: (x) => `$${x.toFixed(2)}`, xTicks: (n) => (n ? [0.08, 0.12, 0.16, 0.2] : [0.08, 0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22]),
+      yFmt: fmt.money, yTickFmt: fmt.money, left: 58,
+      tipNote: (x) => { const c = curve.find((q) => q.rate === x); return `${fmt.num(c.trips)} projected rides`; },
+    });
+    const rising = curve.at(-1).revenue > curve[0].revenue;
+    const t = $("sim-takeaway"); t.replaceChildren(h("strong", { text: `${AREA_NAME[simArea]}: ` }),
+      rising ? `riders react only mildly, so a higher rate keeps bringing in more money, even as rides fall.`
+        : `riders react strongly, so every increase loses money. The current $0.15 rate is already past the point where raising it pays off.`);
+    $("sim-table").replaceChildren(K.dataTable(`Projected member e-bike rides and revenue by rate, ${AREA_NAME[simArea]}, ${simVer} response`, [
+      { label: "Rate per minute", get: (c) => `$${c.rate.toFixed(2)}${c.label ? ` (${c.label})` : ""}` }, { label: "Projected rides", num: true, get: (c) => fmt.num(c.trips) },
+      { label: "Projected revenue", num: true, get: (c) => "$" + fmt.num(c.revenue) }], curve));
+  }
+  rate.addEventListener("input", drawSim);
+  drawSim();
+
+  /* ---------- 6. Surge ---------- */
+  const sg = DATA.surge.find((x) => x.comparison.startsWith("DC vs MD + VA") && x.segment === "Member classic");
+  $("surge-kpi").append(h("p", { class: "value", text: fmt.spct(sg.est, 1) }),
+    h("p", { class: "note", text: `95% interval ${fmt.spct(sg.lo, 1)} to ${fmt.spct(sg.hi, 1)}, not statistically significant: once prices are accounted for, DC tracked the suburbs through August.` }));
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fare Check | Did Capital Bikeshare's price rise pay off?</title>
+<meta name="description" content="Capital Bikeshare's August 2025 price rise, measured from 12.8 million trips: ride revenue up about 60% with 13% fewer rides.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1b2d'/%3E%3Ccircle cx='16' cy='16' r='8' fill='white' stroke='%2300a05a' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400..900;1,700..900&family=Overpass+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --page: #eef1f4; --surface: #ffffff; --ink: #0f1b2d; --ink-2: #4d5a6b;
+  --hair: #d8dee6; --hair-strong: #b9c3cf; --grid: #e4e9ef; --axis: #a7b1bd; --shade: rgba(0,160,90,.07);
+  --accent: #00a05a; --accent-ink: #00804a; --accent-wash: #e1f4ea; --on-accent: #ffffff; --link: #0062b8;
+  --green: #00a05a; --blue: #0072ce; --orange: #f39a00; --red: #e03c31; --gray: #7f8a97;
+  --c1: #00a05a; --c2: #0072ce; --c3: #f39a00; --ref: #a2acb8; --muted-mark: #c3cad3;
+  --up: #00a05a; --down: #e03c31;
+  --band: #0f1b2d; --band-ink: #ffffff; --band-ink-2: #a9b6c7; --band-hair: #26364d;
+  --tip-bg: #0f1b2d; --tip-ink: #ffffff;
+  --sans: "Overpass", system-ui, sans-serif; --mono: "Overpass Mono", ui-monospace, monospace; --serif: var(--sans);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b121c; --surface: #131d2a; --ink: #e9eef4; --ink-2: #9fadbd;
+  --hair: #223044; --hair-strong: #33445c; --grid: #1d2a3b; --axis: #3f5068; --shade: rgba(41,204,128,.09);
+  --accent: #29cc80; --accent-ink: #4fdc99; --accent-wash: #0f2e22; --on-accent: #06120c; --link: #6cb2ff;
+  --green: #29cc80; --blue: #3d9bff; --orange: #ffb22e; --red: #ff6a5c; --gray: #8795a6;
+  --c1: #29cc80; --c2: #3d9bff; --c3: #ffb22e; --ref: #6d7b8c; --muted-mark: #3c4a5c;
+  --up: #29cc80; --down: #ff6a5c;
+  --band: #060b12; --band-ink: #e9eef4; --band-ink-2: #8d9bad; --band-hair: #1b2738;
+  --tip-bg: #e9eef4; --tip-ink: #0b121c;
+}
+/*__CSS__*/
+/* ---------- Page identity: transit wayfinding ---------- */
+body { font-family: var(--sans); }
+.wrap { max-width: 1100px; }
+h1, h2, h3 { font-family: var(--sans); }
+
+/* Sign band: top bar + hero */
+.topbar { background: var(--band); border-bottom: 1px solid var(--band-hair); }
+.brand { color: var(--band-ink); font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
+.brand-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--band); border: 6px solid var(--green); box-shadow: inset 0 0 0 3px #fff; }
+.topbar .btn { background: transparent; color: var(--band-ink); border-color: var(--band-hair); border-radius: 999px; }
+.topbar .btn:hover { border-color: var(--green); }
+.hero { background: var(--band); color: var(--band-ink); padding: 52px 0 0; }
+.hero .label-row { font-family: var(--mono); font-size: 13px; color: var(--band-ink-2); margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 12px 2px; font-weight: 700; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; }
+.pill.g { background: var(--green); color: #fff; }
+.hero h1 { font-size: clamp(36px, 5.6vw, 66px); line-height: 1.04; font-weight: 900; letter-spacing: -0.025em; margin: 0 0 40px; max-width: 17ch; color: var(--band-ink); }
+.hero h1 .sign { display: inline-block; font-style: normal; border-radius: 12px; padding: .02em .22em 0; line-height: 1.05; color: #fff; }
+.hero h1 .down { background: var(--red); }
+.hero h1 .up { background: var(--green); }
+:root[data-theme="dark"] .hero h1 .sign { color: #06120c; }
+
+/* Route diagram: the four plain-English steps as stops */
+.route-steps { list-style: none; margin: 0; padding: 0 0 36px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; counter-reset: s; }
+.route-steps::before { content: ""; position: absolute; left: 12px; right: 12px; top: 11px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--green) 0 25%, var(--blue) 25% 50%, var(--orange) 50% 75%, var(--red) 75%); }
+.route-steps li { position: relative; padding-top: 42px; font-size: 16px; line-height: 1.5; color: var(--band-ink-2); counter-increment: s; }
+.route-steps li::before { content: ""; position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--band); border: 6px solid var(--c, var(--green)); box-sizing: border-box; }
+.route-steps li:nth-child(1) { --c: var(--green); } .route-steps li:nth-child(2) { --c: var(--blue); }
+.route-steps li:nth-child(3) { --c: var(--orange); } .route-steps li:nth-child(4) { --c: var(--red); }
+.route-steps b { display: block; color: var(--band-ink); font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+.route-steps .hl { color: var(--band-ink); font-weight: 700; }
+
+/* KPI tiles overlap the band like signs on a post */
+.kpi-shelf { background: linear-gradient(var(--band) 50%, var(--page) 50%); }
+.kpis { grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; margin: 0; }
+.kpi { background: var(--surface); border: 0; border-radius: 10px; border-top: 6px solid var(--k, var(--green)); padding: 18px 20px; box-shadow: 0 10px 30px rgba(15,27,45,.12); }
+.kpis .kpi:nth-child(2) { --k: var(--red); } .kpis .kpi:nth-child(3) { --k: var(--blue); }
+.kpi .label { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.kpi .value { font-family: var(--mono); font-weight: 700; font-size: 38px; letter-spacing: -0.03em; }
+.kpi.hero-kpi { background: var(--surface); }
+.kpi.hero-kpi .label { color: var(--ink-2); font-weight: 700; }
+.kpi.hero-kpi .value { color: var(--up); font-size: clamp(46px, 5.4vw, 60px); }
+
+/* Sections as stops on a route line */
+.route { position: relative; padding: 44px 0 10px 76px; }
+main section.card { position: relative; background: transparent; border: 0; border-radius: 0; padding: 4px 0 52px; margin: 0; }
+.stop-sec::before { content: ""; position: absolute; left: -52px; top: 18px; bottom: -18px; width: 8px; background: var(--line); }
+.stop-sec:last-child::before { display: none; }
+.stop { position: absolute; left: -70px; top: -2px; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 8px solid var(--line); display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: 15px; color: var(--ink); z-index: 1; box-sizing: border-box; }
+.line-name { display: inline-block; background: var(--line); color: #fff; border-radius: 999px; padding: 3px 12px 1px; font-size: 12.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; margin: 6px 0 12px; }
+:root[data-theme="dark"] .line-name { color: #06120c; }
+.card h2 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 850; letter-spacing: -0.02em; line-height: 1.1; max-width: 26ch; margin: 0 0 10px; }
+.card .sub { font-size: 16.5px; max-width: 68ch; }
+.card .sub b { color: var(--ink); }
+.chart text { font-family: var(--mono); font-size: 11.5px; }
+.chart g.row text { font-family: var(--sans); font-size: 13.5px; }
+.legend { font-size: 14px; }
+
+/* Takeaway as a station info sign */
+.takeaway { background: var(--surface); border: 0; border-left: 0; border-radius: 10px; padding: 14px 18px 12px 52px; position: relative; box-shadow: 0 1px 0 var(--hair); max-width: 82ch; }
+.takeaway::before { content: "→"; position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--line, var(--green)); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+.takeaway strong { font-weight: 800; }
+
+/* Controls: transit-badge pills */
+.seg { border-radius: 999px; border: 1px solid var(--hair-strong); background: var(--surface); padding: 3px; }
+.seg button { border-radius: 999px; font-weight: 700; font-size: 14px; padding: 0 14px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); box-shadow: none; }
+.ctl-label { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+.btn { border-radius: 999px; font-weight: 700; }
+input[type="range"] { accent-color: var(--line, var(--green)); }
+.rate-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 0 6px; }
+.rate-val { font-family: var(--mono); font-size: 22px; font-weight: 700; min-width: 9ch; }
+.calc-out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 8px 0 16px; }
+.calc-out .kpi { box-shadow: none; border: 1px solid var(--hair); border-top: 6px solid var(--line); }
+.calc-out .kpi .value { font-size: 30px; }
+.view-note { margin: -4px 0 10px; max-width: 72ch; }
+
+/* Technical detail */
+details.tech { margin-top: 16px; max-width: 82ch; }
+details.tech > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid var(--hair-strong); border-radius: 999px; font-weight: 700; font-size: 14px; background: var(--surface); }
+details.tech > summary::-webkit-details-marker { display: none; }
+details.tech > summary::after { content: "+"; font-family: var(--mono); font-weight: 700; }
+details.tech[open] > summary::after { content: "−"; }
+details.tech > summary:hover { border-color: var(--line, var(--green)); }
+details.tech p { color: var(--ink-2); font-size: 15px; margin: 12px 0; }
+details.tech p b { color: var(--ink); }
+details.tech details.tv { border-top: 0; margin-top: 0; padding-top: 0; }
+details.method > summary { font-size: 16px; }
+details.method ol { color: var(--ink-2); font-size: 15px; padding-left: 20px; }
+details.method ol b { color: var(--ink); }
+.surge { margin: 8px 0 12px; }
+.surge .value { font-family: var(--mono); font-size: 32px; font-weight: 700; margin: 0; }
+.surge .note { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
+.terms li { background: var(--surface); border-radius: 10px; }
+footer { border-top: 1px solid var(--hair); padding-top: 18px; }
+
+@media (max-width: 860px) {
+  .route-steps { grid-template-columns: 1fr 1fr; row-gap: 28px; }
+  .route-steps::before { display: none; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpis .hero-kpi { grid-column: 1 / -1; }
+  .kpi-shelf { background: linear-gradient(var(--band) 30%, var(--page) 30%); }
+}
+@media (max-width: 600px) {
+  .route-steps { grid-template-columns: 1fr; gap: 20px; padding-left: 0; }
+  .route-steps li { padding: 0 0 0 44px; }
+  .kpis, .calc-out { grid-template-columns: 1fr; }
+  .kpi-shelf { background: linear-gradient(var(--band) 14%, var(--page) 14%); }
+  .route { padding-left: 20px; }
+  .stop-sec::before { display: none; }
+  .stop { position: static; display: inline-grid; width: 36px; height: 36px; border-width: 6px; font-size: 13px; vertical-align: middle; margin-right: 8px; }
+}
+@media (max-width: 420px) { .route { padding-left: 14px; } }
+@media (max-width: 600px) { .seg { border-radius: 20px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Fare Check, back to top"><span class="brand-mark" aria-hidden="true"></span>Fare Check</a>
+    <nav aria-label="Page links">
+      <a class="btn" href="https://github.com/rishi-ps/cabi-pricing-analysis" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9a5.4 5.4 0 0 0-1.5-3.7 5 5 0 0 0-.1-3.7s-1.2-.4-3.9 1.4a13.4 13.4 0 0 0-7 0C6.3 1.8 5.1 2.2 5.1 2.2a5 5 0 0 0-.1 3.7 5.4 5.4 0 0 0-1.5 3.7c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22"/></svg>
+        Code &amp; method
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Switch to dark mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="title">
+    <div class="wrap">
+      <p class="label-row"><span class="pill g">Pricing study</span>12.8M bike trips · Washington, DC region · 2025</p>
+      <h1 id="title">Capital Bikeshare raised prices. Rides fell <span class="sign down" id="h1-rides"></span> but revenue rose <span class="sign up" id="h1-rev"></span></h1>
+      <ol class="route-steps" aria-label="The project in plain English">
+        <li><b>What happened</b>On August 1, 2025, DC's bike-share system raised prices. Occasional riders paid about twice as much; members paid 50% more for e-bikes.</li>
+        <li><b>The catch</b>A week later, a federal law-enforcement surge began in DC. That could also have kept people off bikes, so a simple before-and-after would mix the two up.</li>
+        <li><b>What I did</b>Using every public trip record, I compared rides whose price rose with rides whose price didn't, and DC with the suburbs, which had the new prices but no surge.</li>
+        <li><b>What I found</b><span class="hl">Members cut back on e-bikes; occasional riders barely noticed.</span> Fewer rides overall, but much more money from each one.</li>
+      </ol>
+    </div>
+  </section>
+  <div class="kpi-shelf"><div class="wrap"><div class="kpis" id="kpis"></div></div></div>
+
+  <div class="wrap route">
+    <section class="card stop-sec" style="--line: var(--green)" aria-labelledby="h-prices">
+      <span class="stop" aria-hidden="true">1</span>
+      <p class="line-name">The new prices</p>
+      <h2 id="h-prices">Occasional riders' fares roughly doubled</h2>
+      <p class="sub">Average fee per ride in August 2025, priced under the old and new rules. <b>Members</b> pay a yearly fee; <b>casual riders</b> pay per ride. Members' classic bikes stayed free for 45 minutes, so that price didn't change.</p>
+      <div id="prices-legend"></div>
+      <div class="chart" id="prices-chart"></div>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>Every August 1–28, 2025 ride is priced under both fee schedules, billed per started minute, so the comparison holds the rides themselves fixed.</p>
+        <div id="prices-table"></div>
+      </details>
+    </section>
+
+    <section class="card stop-sec" style="--line: var(--blue)" aria-labelledby="h-react">
+      <span class="stop" aria-hidden="true">2</span>
+      <p class="line-name">How riders reacted</p>
+      <h2 id="h-react">Members rode e-bikes less. Casual riders didn't change.</h2>
+      <p class="sub">Each group is compared with members' classic rides, whose price stayed the same: same streets, weather and days, so they show what would have happened without the price rise.</p>
+      <div class="controls" id="react-controls"></div>
+      <p class="small muted view-note" id="react-note"></p>
+      <div id="react-legend"></div>
+      <div id="react-chart"></div>
+      <p class="takeaway" id="react-takeaway"></p>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>Daily ride counts are regressed on a post-price indicator interacted with ride type, with member classic as the control group and day-of-week fixed effects. Standard errors are <b>Newey-West</b> (HAC) to allow for day-to-day autocorrelation; bars are 95% confidence intervals. The main window is the first two weeks after August 1. DC is measured only through August 6, before the surge began.</p>
+        <div id="react-table"></div>
+      </details>
+    </section>
+
+    <section class="card stop-sec" style="--line: var(--orange)" aria-labelledby="h-revenue">
+      <span class="stop" aria-hidden="true">3</span>
+      <p class="line-name">The money</p>
+      <h2 id="h-revenue">Casual riders brought in most of the extra money</h2>
+      <p class="sub">Ride-fee revenue for August 1–28, 2025: what the new prices earned, against what the old prices would have earned.</p>
+      <div class="controls" id="revenue-controls"></div>
+      <div id="revenue-legend"></div>
+      <div class="chart" id="revenue-chart"></div>
+      <p class="takeaway" id="revenue-takeaway"></p>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>The old-price estimate is a counterfactual: it adds back the rides lost to the price rise (using the effects in section 02), then prices every ride at the old rates. Membership fees, day passes and discounts aren't in the trip data, so this is ride-fee revenue only.</p>
+        <div id="revenue-table"></div>
+      </details>
+    </section>
+
+    <section class="card stop-sec" style="--line: var(--red)" aria-labelledby="h-sim">
+      <span class="stop" aria-hidden="true">4</span>
+      <p class="line-name">Try a price</p>
+      <h2 id="h-sim">What if members paid a different e-bike rate?</h2>
+      <p class="sub">Drag the slider to set the per-minute price and see the projected rides and revenue, based on how riders actually reacted.</p>
+      <div class="controls" id="sim-controls"></div>
+      <div class="rate-row">
+        <label class="ctl-label" for="rate">Member e-bike rate</label>
+        <input type="range" id="rate" min="0.08" max="0.22" step="0.01" value="0.15">
+        <output class="rate-val" id="rate-val" for="rate"></output>
+      </div>
+      <div class="calc-out" id="sim-out"></div>
+      <div id="sim-legend"></div>
+      <div class="chart" id="sim-chart"></div>
+      <p class="takeaway" id="sim-takeaway"></p>
+      <details class="tech"><summary>Technical detail</summary>
+        <p>Projections use the <b>price elasticity</b> measured in section 02: the % change in rides per 1% change in price. With |elasticity| &lt; 1, demand is inelastic and higher prices raise revenue; above 1, they lower it. The curve assumes constant elasticity, which is less reliable far from the observed $0.10 → $0.15 change.</p>
+        <div id="sim-table"></div>
+      </details>
+    </section>
+
+    <section class="card stop-sec" style="--line: var(--gray)" aria-labelledby="h-method">
+      <span class="stop" aria-hidden="true">5</span>
+      <p class="line-name">Method</p>
+      <details class="tech method"><summary>How the price rise was separated from the DC surge</summary>
+        <p>The price rise and the surge hit in the same weeks, so the surge is a <b>confounder</b>. Two comparisons separate them:</p>
+        <ol>
+          <li><b>Maryland and Virginia stations</b> got the new prices but no surge, so any change there comes from prices alone.</li>
+          <li><b>Member classic rides</b> kept the same price, so they act as the control group for rides whose price went up.</li>
+        </ol>
+        <p><b>Did the surge cut DC ridership?</b> A difference-in-differences compares DC with the suburbs from August 7 to September 3, after the new prices applied in both. For member classic rides, the extra DC change was:</p>
+        <div class="surge" id="surge-kpi"></div>
+        <ul class="terms">
+          <li><b>Data</b>12,776,970 public trip records, Jan 2024 – Dec 2025; 12,502,176 after cleaning (1 minute to 24 hours, within 2 km of the network).</li>
+          <li><b>Fees</b>Every ride priced under the schedule in force when it started, billed per started minute.</li>
+          <li><b>Not included</b>Membership fees, day passes, discounted memberships and parking fees aren't in the trip data.</li>
+          <li><b>E-bike supply</b>Not observed. If e-bikes were moved out of the suburbs at the same time, part of the suburban drop could come from fewer bikes.</li>
+          <li><b>Excluded trips</b>Suburban trips ending in DC are left out of the surge comparison, since those riders also went through the surge.</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <p>Analysis and dashboard by <a href="https://rishi-ps.github.io" target="_blank" rel="noopener">Rishi Parth</a>. SQL (DuckDB), Python (statsmodels), hand-built SVG charts. Code on <a href="https://github.com/rishi-ps/cabi-pricing-analysis" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p>Data: Capital Bikeshare public trip files and station feed. Independent analysis, not affiliated with Capital Bikeshare or Lyft.</p>
+  </div>
+</footer>
+<script>
+/*__KIT__*/
+/*__DATA__*/
+/*__PAGE__*/
+</script>
+</body>
+</html>

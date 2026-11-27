@@ -4,6 +4,8 @@
 
 Built with SQL (DuckDB) and Python (statsmodels) on 12.8 million public trip records from 2024–2025. The repo also includes data for a Tableau dashboard and a guide to building it.
 
+**[View the dashboard](https://rishi-ps.github.io/dashboards/cabi-pricing.html)**: an interactive page with the results, a rider-response explorer by area, and a simulator for different e-bike rates.
+
 ## The short version
 
 On **August 1, 2025**, Capital Bikeshare (CaBi) raised prices across the Washington, DC region. Measuring the effect is hard because a week later, on August 7, a federal law-enforcement surge began in DC, followed by a National Guard deployment on August 11. Both the price rise and the surge could have cut DC ridership in the same weeks. In statistics this is called a **confounder**: a second event that gets mixed up with the one you want to measure.
@@ -133,6 +135,8 @@ src/03_build_db.py      run the SQL models into data/cabi.duckdb
 sql/01_stg_trips.sql    cleaning; assigns a location to docked, dockless and closed-station trips
 sql/02_marts.sql        ride-fee estimates, daily and station-month tables
 src/04_analysis.py      estimates, revenue, scenarios, charts, Tableau data
+src/05_build_dashboard.py  result tables -> dashboard/cabi_pricing_dashboard.html
+dashboard/              interactive dashboard (template/ holds its HTML, CSS and JavaScript)
 outputs/tables/         result tables (CSV)
 outputs/figures/        charts used above
 outputs/tableau/        data sources for the Tableau dashboard
@@ -150,6 +154,7 @@ python src/01_download.py 202401 202512   # ~340 MB of Parquet, a few minutes
 python src/02_stations.py
 python src/03_build_db.py
 python src/04_analysis.py
+python src/05_build_dashboard.py          # interactive dashboard
 ```
 
 `02_stations.py` reads the live station feed, so station counts can change slightly as CaBi adds stations.
