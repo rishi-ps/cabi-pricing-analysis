@@ -1,54 +1,105 @@
 # Capital Bikeshare Pricing Impact Analysis
 
-**How did Capital Bikeshare's August 2025 price increase change ridership and revenue?**
+**Did Capital Bikeshare's August 2025 price increase pay off, and how did riders respond?**
 
-On August 1, 2025, Capital Bikeshare (CaBi) raised prices across the Washington, DC region. Six days later, a federal law-enforcement surge began in DC, followed by a National Guard deployment on August 11. Both events hit DC ridership at almost the same moment. This project separates the two, using 12.8 million public trip records (2024–2025), SQL (DuckDB) and Python (statsmodels), with dashboard-ready data and a build guide for Tableau.
+Built with SQL (DuckDB) and Python (statsmodels) on 12.8 million public trip records from 2024–2025. The repo also includes data for a Tableau dashboard and a guide to building it.
+
+## The short version
+
+On **August 1, 2025**, Capital Bikeshare (CaBi) raised prices across the Washington, DC region. Measuring the effect is hard because a week later, on August 7, a federal law-enforcement surge began in DC, followed by a National Guard deployment on August 11. Both the price rise and the surge could have cut DC ridership in the same weeks. In statistics this is called a **confounder**: a second event that gets mixed up with the one you want to measure.
+
+To separate the two, this project uses two comparisons:
+
+1. **Maryland and Virginia stations.** They got the same new prices but no surge, so any change there comes from prices alone.
+2. **Rides whose price didn't change.** Members ride classic bikes free for the first 45 minutes, before and after August 1. These rides share the same streets, weather and days as the rides whose price went up, so they show what would have happened without the price change.
+
+**Results:**
+- The new prices earned **60% more ride-fee revenue** in the first four weeks (about $1.54M vs. $0.96M), even though there were **13% fewer rides**.
+- Visitors and occasional riders barely reacted to a near-doubling of their fares.
+- Members cut their e-bike rides sharply, especially in the suburbs.
+- After accounting for prices, the surge had no clear extra effect on DC ridership in August.
 
 ![Member e-bike rides in Maryland and Virginia dropped the day prices rose](outputs/figures/01_md_va_member_rides.png)
 
+## Background
+
+Two kinds of riders:
+- **Members** pay an annual fee.
+- **Casual riders** pay per ride. They are mostly visitors and occasional riders.
+
+Two kinds of bikes: **classic** (pedal) and **e-bike** (electric).
+
+The new prices, from CaBi's [2025 price update](https://capitalbikeshare.com/blog/2025priceupdate):
+
+| Ride type | Before Aug 1, 2025 | From Aug 1, 2025 | Average fee per ride (old → new) |
+|---|---|---|---|
+| Casual classic | $1 + $0.05/min | $1 + $0.15/min | $2.38 → $5.13 (+116%) |
+| Casual e-bike | $1 + $0.15/min | $1 + $0.35/min | $3.37 → $6.52 (+94%) |
+| Member classic | free first 45 min, then $0.05/min | unchanged | $0.05 → $0.05 |
+| Member e-bike | $0.10/min | $0.15/min | $1.22 → $1.83 (+50%) |
+| Annual membership | $95 | $120 | |
+
+Average fees are for rides taken August 1–28, 2025, priced under each schedule.
+
 ## Key findings
 
-| | Result |
+How to read the table:
+- Each ride number is the change in rides after August 1, **measured against member classic rides**, whose price didn't change.
+- The range in brackets is the **95% confidence interval**: the range the true effect most likely falls in.
+
+| What was measured | Result |
 |---|---|
-| Member e-bike rides vs. classic, Maryland + Virginia | **−48%** (95% CI −52% to −43%) in the two weeks after Aug 1 |
-| Same, Maryland only | **−59%** (−64% to −53%) |
-| Same, DC (Aug 1–6, before the surge) | **−22%** (−27% to −17%) |
-| Casual riders (single-ride prices roughly doubled) | Little change in the first two weeks; about −15% in MD + VA over four weeks |
-| Member e-bike ride length, MD + VA | 15.8 → 13.5 minutes (−14%); classic rides unchanged at 14.7 |
-| Extra DC ride loss from the surge, after netting out prices | −5% vs. suburban stations, **not statistically significant** (CI −12% to +4%) |
-| Ride-fee revenue, Aug 1–28, 2025 | **+60%** vs. old prices (about $1.54M vs. $0.96M), with 13% fewer rides |
-| Implied price elasticity, member e-bike | −0.6 (DC) to −1.6 (MD + VA) at two weeks; −1.2 to −2.1 at four weeks |
+| Member e-bike rides, Maryland + Virginia, first two weeks | **−48%** (−52% to −43%) |
+| Member e-bike rides, Maryland only | **−59%** (−64% to −53%) |
+| Member e-bike rides, DC (Aug 1–6, before the surge) | **−22%** (−27% to −17%) |
+| Casual rides (fares roughly doubled) | Little change in the first two weeks; about −15% for casual e-bikes in Maryland + Virginia over four weeks |
+| Length of member e-bike rides, Maryland + Virginia | 15.8 → 13.5 minutes (−14%); classic rides unchanged at 14.7 |
+| Extra DC ride loss from the surge, after removing the price effect | −5% vs. the suburbs, **not statistically significant** (−12% to +4%) |
+| Ride-fee revenue, Aug 1–28, 2025 | **+60%** vs. what the old prices would have earned (about $1.54M vs. $0.96M), with 13% fewer rides |
+| Price elasticity, member e-bike | −0.6 (DC) to −1.6 (Maryland + Virginia) at two weeks; −1.2 to −2.1 at four weeks |
 
-**What it means for pricing**
+**Price elasticity** is the percent change in rides for each 1% change in price.
+- Below 1 (ignoring the minus sign): riders barely react, so raising prices brings in more money.
+- Above 1: riders leave faster than the price rises, so revenue falls.
+- About 1: the **revenue-neutral point**, where revenue stays about the same.
 
-1. **Casual pricing was a clear revenue win.** Casual riders (mostly visitors) barely reacted to a near-doubling of ride fees, so casual ride-fee revenue roughly doubled.
-2. **The member e-bike rate is at or past the revenue-neutral point.** Suburban members cut e-bike rides about as much as the price rose (elasticity near or above 1), switched to classic bikes and took shorter rides. Member e-bike ride-fee revenue rose about 10% on the two-week response, but the four-week estimates point to a loss. A further increase would most likely lose riders without adding revenue.
-3. **One rate does not fit the whole region.** Suburban members are about 1.7 to 2.7 times as price-sensitive as DC members (longer, more optional trips). A lower suburban e-bike rate, or a cap per ride, would win back riders at little cost.
-4. **The surge story is weaker than the headlines.** Once prices are accounted for, DC's price-unaffected rides tracked the suburbs through August. A gap opened in September, but other things changed then too (see limitations).
+## What it means for pricing
+
+1. **The casual price increase was a clear win.** Casual riders barely reacted to a near-doubling of their fares, so casual ride-fee revenue roughly doubled.
+2. **The member e-bike rate is at, or already past, the point where raising it stops paying off.** Suburban members cut e-bike rides about as much as the price rose (elasticity near or above 1). They also switched to classic bikes and took shorter rides. Over two weeks, member e-bike revenue rose about 10%, but the four-week estimates point to a loss. A further increase would most likely lose riders without adding revenue.
+3. **One rate doesn't fit the whole region.** Suburban members are about 1.7 to 2.7 times as price-sensitive as DC members, likely because suburban trips are longer and more optional. A lower suburban e-bike rate, or a cap on the cost of each ride, would win back riders at little cost.
+4. **The surge had less effect on ridership than the headlines suggested.** After removing the price effect, DC's rides tracked the suburbs through August. A gap opened in September, but other things changed then too (see Limitations).
 
 ## Method
 
 ### Data
 
-- **Trips:** CaBi's public monthly files, January 2024 – December 2025: 12,776,970 records, of which 12,502,176 remain after cleaning (rides of 1 minute to 24 hours, classic and e-bikes only, located within 2 km of the network).
-- **Stations and jurisdictions:** CaBi's live GBFS feed (`station_information`, `system_regions`). 2.5M e-bike rides start away from a dock and some stations have since closed; those trips get the jurisdiction of the nearest current station.
-- **Prices:** CaBi's [2025 price update](https://capitalbikeshare.com/blog/2025priceupdate):
+- **Trips:** CaBi's public monthly trip files, January 2024 – December 2025.
+  - 12,776,970 records; 12,502,176 remain after cleaning.
+  - Cleaning keeps rides of 1 minute to 24 hours, on classic bikes or e-bikes, that start within 2 km of the station network.
+- **Stations and locations:** CaBi's live station feed (GBFS: `station_information`, `system_regions`). It's used to tag each trip as DC, Maryland or Virginia.
+  - 2.5M e-bike rides started away from a dock, and some stations have since closed.
+  - Those trips take the location of the nearest current station.
+- **Prices:** the schedule in the Background table above.
 
-| Ride type | Before Aug 1, 2025 | From Aug 1, 2025 |
-|---|---|---|
-| Casual classic | $1 + $0.05/min | $1 + $0.15/min |
-| Casual e-bike | $1 + $0.15/min | $1 + $0.35/min |
-| Member classic | free first 45 min, then $0.05/min | unchanged |
-| Member e-bike | $0.10/min | $0.15/min |
-| Annual membership | $95 | $120 |
+### How the price effect is measured
 
-### Identification
+The question is how many rides there would have been without the price change. That number can't be observed, so it's estimated from a **comparison group**: **member classic rides**, whose price didn't change.
 
-The key comparison group is **member classic rides**. Their price did not change, and they share the same streets, weather and day as the rides whose price went up. Each estimate compares the daily ratio *(price-hit rides ÷ member classic rides)* before and after Aug 1, controlling for day of week, with Newey-West standard errors.
+For each day, the model divides the rides whose price rose by the member classic rides. If that ratio falls after August 1, the drop can be put down to the price rather than weather, holidays or the surge, on the assumption that those affect both groups equally.
 
-- **Main estimate (2025 only):** the 14 days before Aug 1 vs. the 14 days after. In DC, the post window stops on Aug 6, before the surge. This needs no 2024 baseline.
-- **Separating prices from the surge:** Maryland and Virginia stations got the same new prices but no surge, so they give the clean price effect. To measure the surge, the baseline is **Aug 1–6** (new prices, no surge), compared with Aug 7 – Sep 3, DC vs. suburban stations, 2025 vs. 2024. The price change is present in both windows, so it cancels out. Suburban trips that end in DC are excluded from the comparison group because those riders were exposed to the surge too.
-- **Robustness:** a difference-in-differences using the same weeks of 2024 as a seasonal control (Jul 4–31 vs. Aug 1–28). It gives larger effects (member e-bike vs. classic −57% in MD + VA, −73% in MD) but is biased upward: 2024's summer e-bike fleet growth creates a pre-trend, visible below. That's why the 2025-only estimate is the headline.
+The model controls for day of the week. It uses **Newey-West standard errors**, which keep confidence intervals honest when one day's ridership is related to the next day's.
+
+- **Main estimate (2025 only):** compares the 14 days before August 1 with the 14 days after. In DC, the "after" window stops on August 6, before the surge began.
+- **Separating prices from the surge:** this is a **difference-in-differences**, which compares two changes rather than two levels.
+  - Baseline: **August 1–6**, when the new prices were in place but the surge hadn't started.
+  - Comparison: August 7 – September 3, DC stations vs. suburban stations, 2025 vs. 2024.
+  - Prices are the same in both windows, so only the surge's effect is left.
+  - Suburban trips that end in DC are left out, because those riders also went through the surge.
+- **Robustness check:** the same analysis using the same weeks of 2024 as a seasonal baseline (July 4–31 vs. August 1–28).
+  - It gives larger drops: member e-bike −57% in Maryland + Virginia, −73% in Maryland.
+  - But these overstate the effect: CaBi was adding e-bikes in summer 2024, so e-bike rides were already trending differently before the price change (visible in the chart below).
+  - That's why the headline uses the 2025-only estimate.
 
 ![E-bike rides relative to classic, 2025 vs. same week of 2024](outputs/figures/02_event_study.png)
 
@@ -56,27 +107,32 @@ The key comparison group is **member classic rides**. Their price did not change
 
 ### Revenue
 
-Every trip gets a ride fee under the schedule in force when it started (billed per started minute), plus what it would have cost under the old prices. The counterfactual revenue for Aug 1–28, 2025 divides actual trips by (1 + estimated ride effect) for each jurisdiction and segment, then prices those trips at the old rates. The price-response curves for the dashboard use a constant-elasticity demand model, calibrated in two versions (2-week and 4-week response).
+1. Every trip gets a fee under the prices in force when it started, billed per started minute.
+2. To estimate what the old prices would have earned, the number of rides is scaled back up by the measured drop (actual rides ÷ (1 + effect)), separately for each location and rider type. Those rides are then priced at the old rates.
+3. The chart below shows how revenue would change at different e-bike rates. It assumes riders react to each price change in the same proportion, using the measured elasticity. There are two versions, one fitted to the two-week response and one to the four-week response.
 
 ![Projected ride-fee revenue by e-bike rate](outputs/figures/04_price_scenarios.png)
 
 ## Limitations
 
-- **Fees are estimates.** The data can't distinguish day-pass holders, Capital Bikeshare for All members or corporate members, so every casual ride is priced as a single ride (which overstates casual revenue) and every member ride at standard member rates. Out-of-station parking fees are ignored.
-- **Membership revenue is missing.** The annual fee rose from $95 to $120, but membership sales aren't in the trip data.
-- **Comparing against member classic rides overstates lost e-bike rides a little**, because some riders switched to classic bikes and raised the comparison group. That makes the revenue gain conservative.
-- **E-bike supply isn't observed.** If Lyft moved e-bikes out of the suburbs at the same time, part of the suburban drop would be supply, not price.
-- **September has other confounders** (federal job cuts, the National Guard staying on, the October government shutdown), so the analysis stops at early September.
+- **Fees are estimates.**
+  - The data doesn't show who has a day pass, a Capital Bikeshare for All (discounted) membership or a corporate membership.
+  - So every casual ride is priced as a single ride, which overstates casual revenue, and every member ride at standard member rates.
+  - Out-of-station parking fees are ignored.
+- **Membership revenue isn't included.** The annual fee rose from $95 to $120, but membership sales aren't in the trip data.
+- **The lost e-bike rides are slightly overstated, so the revenue gain is, if anything, understated.** Some members switched from e-bikes to classic bikes, which raised the comparison group.
+- **E-bike supply isn't observed.** If Lyft, which runs CaBi, moved e-bikes out of the suburbs at the same time, part of the suburban drop would come from fewer bikes, not higher prices.
+- **September has other confounders**, such as federal job cuts, the National Guard staying on, and then the October government shutdown. That's why the analysis stops in early September.
 
 ## Project structure
 
 ```
-src/01_download.py      download monthly trip zips -> slim Parquet (data/raw/)
-src/02_stations.py      GBFS stations -> jurisdiction lookup (data/ref/stations.csv)
+src/01_download.py      download monthly trip files -> slim Parquet (data/raw/)
+src/02_stations.py      station feed -> DC / MD / VA lookup (data/ref/stations.csv)
 src/03_build_db.py      run the SQL models into data/cabi.duckdb
-sql/01_stg_trips.sql    cleaning, jurisdiction for docked / dockless / retired-station trips
-sql/02_marts.sql        ride-fee estimates, daily and station-month fact tables
-src/04_analysis.py      estimates, revenue, scenarios, figures, Tableau extracts
+sql/01_stg_trips.sql    cleaning; assigns a location to docked, dockless and closed-station trips
+sql/02_marts.sql        ride-fee estimates, daily and station-month tables
+src/04_analysis.py      estimates, revenue, scenarios, charts, Tableau data
 outputs/tables/         result tables (CSV)
 outputs/figures/        charts used above
 outputs/tableau/        data sources for the Tableau dashboard
@@ -96,4 +152,4 @@ python src/03_build_db.py
 python src/04_analysis.py
 ```
 
-`02_stations.py` reads the live GBFS feed, so station counts can drift slightly as CaBi adds stations.
+`02_stations.py` reads the live station feed, so station counts can change slightly as CaBi adds stations.
