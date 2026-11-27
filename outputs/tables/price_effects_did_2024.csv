@@ -1,0 +1,36 @@
+area,segment,post_window,measure,effect_pct,ci_low_pct,ci_high_pct,p_value,n_days,treated_trips_post_2025
+MD,Member e-bike,Aug 1-28,relative,-72.979,-78.208,-66.495,0.0,112,5770
+MD,Casual e-bike,Aug 1-28,relative,-40.145,-48.557,-30.358,0.0,112,7195
+MD,Casual classic,Aug 1-28,relative,-21.206,-35.634,-3.545,0.021,112,2427
+MD,Member e-bike,Aug 1-28,level,-64.922,-70.851,-57.786,0.0,112,5770
+MD,Casual e-bike,Aug 1-28,level,-22.298,-34.043,-8.46,0.003,112,7195
+MD,Casual classic,Aug 1-28,level,2.288,-19.02,29.201,0.849,112,2427
+MD,Member classic,Aug 1-28,level,29.817,13.226,48.84,0.0,112,2597
+VA,Member e-bike,Aug 1-28,relative,-52.717,-57.221,-47.739,0.0,112,21206
+VA,Casual e-bike,Aug 1-28,relative,-7.762,-23.685,11.485,0.403,112,13559
+VA,Casual classic,Aug 1-28,relative,-6.347,-19.543,9.014,0.397,112,12225
+VA,Member e-bike,Aug 1-28,level,-53.856,-58.92,-48.167,0.0,112,21206
+VA,Casual e-bike,Aug 1-28,level,-9.982,-24.548,7.395,0.243,112,13559
+VA,Casual classic,Aug 1-28,level,-8.601,-27.417,15.092,0.444,112,12225
+VA,Member classic,Aug 1-28,level,-2.407,-17.622,15.618,0.778,112,18948
+MD + VA,Member e-bike,Aug 1-28,relative,-57.101,-61.423,-52.294,0.0,112,26976
+MD + VA,Casual e-bike,Aug 1-28,relative,-15.189,-26.766,-1.783,0.028,112,20754
+MD + VA,Casual classic,Aug 1-28,relative,-7.562,-20.487,7.463,0.306,112,14652
+MD + VA,Member e-bike,Aug 1-28,level,-56.761,-61.541,-51.387,0.0,112,26976
+MD + VA,Casual e-bike,Aug 1-28,level,-14.518,-26.527,-0.546,0.042,112,20754
+MD + VA,Casual classic,Aug 1-28,level,-6.831,-25.78,16.957,0.542,112,14652
+MD + VA,Member classic,Aug 1-28,level,0.791,-14.289,18.526,0.924,112,21545
+DC,Member e-bike,Aug 1-6 (before surge),relative,-38.648,-41.735,-35.397,0.0,68,40854
+DC,Casual e-bike,Aug 1-6 (before surge),relative,-24.492,-32.31,-15.771,0.0,68,18747
+DC,Casual classic,Aug 1-6 (before surge),relative,6.063,-11.383,26.944,0.521,68,16281
+DC,Member e-bike,Aug 1-6 (before surge),level,-25.429,-31.196,-19.179,0.0,68,40854
+DC,Casual e-bike,Aug 1-6 (before surge),level,-8.223,-17.394,1.967,0.11,68,18747
+DC,Casual classic,Aug 1-6 (before surge),level,28.915,8.796,52.755,0.003,68,16281
+DC,Member classic,Aug 1-6 (before surge),level,21.546,11.718,32.238,0.0,68,29622
+DC,Member e-bike,Aug 1-28 (includes surge),relative,-22.311,-32.044,-11.183,0.0,112,201921
+DC,Casual e-bike,Aug 1-28 (includes surge),relative,-7.203,-20.046,7.704,0.325,112,90664
+DC,Casual classic,Aug 1-28 (includes surge),relative,-7.396,-21.015,8.572,0.344,112,61236
+DC,Member e-bike,Aug 1-28 (includes surge),level,-21.395,-28.68,-13.366,0.0,112,201921
+DC,Casual e-bike,Aug 1-28 (includes surge),level,-6.109,-15.632,4.49,0.248,112,90664
+DC,Casual classic,Aug 1-28 (includes surge),level,-6.304,-26.234,19.011,0.594,112,61236
+DC,Member classic,Aug 1-28 (includes surge),level,1.179,-13.511,18.364,0.884,112,126819

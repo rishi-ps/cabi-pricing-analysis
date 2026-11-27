@@ -1,0 +1,387 @@
+{
+  "trips_analyzed": 12502176,
+  "date_range": [
+    "2024-01-01",
+    "2025-12-31"
+  ],
+  "did_ebike_vs_classic": {
+    "MD": {
+      "effect_pct": -72.97865295452894,
+      "ci_low_pct": -78.20758006063693,
+      "ci_high_pct": -66.49508415387447,
+      "p_value": 8.722338405817136e-33
+    },
+    "MD + VA": {
+      "effect_pct": -57.10054102422541,
+      "ci_low_pct": -61.42270231094899,
+      "ci_high_pct": -52.2941291728555,
+      "p_value": 5.320847513440529e-55
+    },
+    "VA": {
+      "effect_pct": -52.717393735167484,
+      "ci_low_pct": -57.22137475114564,
+      "ci_high_pct": -47.739207555412236,
+      "p_value": 1.0690735409321002e-48
+    },
+    "DC (Aug 1-6)": {
+      "effect_pct": -38.64770171680673,
+      "ci_low_pct": -41.73510671184386,
+      "ci_high_pct": -35.396697870635705,
+      "p_value": 8.944942583137275e-77
+    }
+  },
+  "did_level_effects_md_va": {
+    "Member e-bike": {
+      "effect_pct": -56.761009879584435,
+      "ci_low_pct": -61.54115233693488,
+      "ci_high_pct": -51.3867320463447,
+      "p_value": 1.0655462498187565e-44
+    },
+    "Casual e-bike": {
+      "effect_pct": -14.51814370560206,
+      "ci_low_pct": -26.52712341430027,
+      "ci_high_pct": -0.5463227370314239,
+      "p_value": 0.04226253602526433
+    },
+    "Casual classic": {
+      "effect_pct": -6.830748864290759,
+      "ci_low_pct": -25.78025779614834,
+      "ci_high_pct": 16.956878310719613,
+      "p_value": 0.5419539446529996
+    },
+    "Member classic": {
+      "effect_pct": 0.7914578709088405,
+      "ci_low_pct": -14.289261850116397,
+      "ci_high_pct": 18.525615331630284,
+      "p_value": 0.9240485397788913
+    }
+  },
+  "did_level_effects_dc_pre_surge": {
+    "Member e-bike": {
+      "effect_pct": -25.428802809340013,
+      "ci_low_pct": -31.1955834154114,
+      "ci_high_pct": -19.17868464720235,
+      "p_value": 8.983528018951197e-13
+    },
+    "Casual e-bike": {
+      "effect_pct": -8.222714558634214,
+      "ci_low_pct": -17.39401671661366,
+      "ci_high_pct": 1.9668284086629129,
+      "p_value": 0.11017682164059675
+    },
+    "Casual classic": {
+      "effect_pct": 28.915068882849184,
+      "ci_low_pct": 8.796056085220183,
+      "ci_high_pct": 52.754572022831205,
+      "p_value": 0.0033481152909554837
+    },
+    "Member classic": {
+      "effect_pct": 21.545890337229668,
+      "ci_low_pct": 11.717937806542933,
+      "ci_high_pct": 32.23841889609813,
+      "p_value": 5.7371536375568625e-06
+    }
+  },
+  "main_price_effects": [
+    {
+      "area": "MD",
+      "segment": "Member e-bike",
+      "window": "Jul 18-31 vs Aug 1-14, 2025",
+      "effect_pct": -58.79040897763449,
+      "ci_low_pct": -63.45418214177556,
+      "ci_high_pct": -53.53147112978207,
+      "p_value": 1.9606657918802088e-47,
+      "n_days": 28
+    },
+    {
+      "area": "MD",
+      "segment": "Casual e-bike",
+      "window": "Jul 18-31 vs Aug 1-14, 2025",
+      "effect_pct": -21.210791270401298,
+      "ci_low_pct": -29.176322134195342,
+      "ci_high_pct": -12.349378071009287,
+      "p_value": 1.1654929959864805e-05,
+      "n_days": 28
+    },
+    {
+      "area": "MD",
+      "segment": "Casual classic",
+      "window": "Jul 18-31 vs Aug 1-14, 2025",
+      "effect_pct": -0.22160407754354683,
+      "ci_low_pct": -8.608812911338637,
+      "ci_high_pct": 8.935320899159805,
+      "p_value": 0.9605024190905483,
+      "n_days": 28
+    },
+    {
+      "area": "VA",
+      "segment": "Member e-bike",
+      "window": "Jul 18-31 vs Aug 1-14, 2025",
+      "effect_pct": -44.647600121551044,
+      "ci_low_pct": -49.93266904117885,
+      "ci_high_pct": -38.80464339463852,
+      "p_value": 7.225503919129315e-31,
+      "n_days": 28
+    },
+    {
+      "area": "VA",
+      "segment": "Casual e-bike",
+      "window": "Jul 18-31 vs Aug 1-14, 2025",
+      "effect_pct": 13.27036244781885,
+      "ci_low_pct": -1.0219599738932383,
+      "ci_high_pct": 29.626480840357374,
+      "p_value": 0.07018265714690662,
+      "n_days": 28
+    },
+    {
+      "area": "VA",
+      "segment": "Casual classic",
+      "window": "Jul 18-31 vs Aug 1-14, 2025",
+      "effect_pct": -4.499592442309519,
+      "ci_low_pct": -9.014090557208654,
+      "ci_high_pct": 0.23890401864388178,
+      "p_value": 0.0624030954369789,
+      "n_days": 28
+    },
+    {
+      "area": "MD + VA",
+      "segment": "Member e-bike",
+      "window": "Jul 18-31 vs Aug 1-14, 2025",
+      "effect_pct": -47.58844639045723,
+      "ci_low_pct": -52.01456484411469,
+      "ci_high_pct": -42.754068128335696,
+      "p_value": 1.0394275800918394e-46,
+      "n_days": 28
+    },
+    {
+      "area": "MD + VA",
+      "segment": "Casual e-bike",
+      "window": "Jul 18-31 vs Aug 1-14, 2025",
+      "effect_pct": 1.8623888402944822,
+      "ci_low_pct": -9.352033900878553,
+      "ci_high_pct": 14.464192709028811,
+      "p_value": 0.7565029541728115,
+      "n_days": 28
+    },
+    {
+      "area": "MD + VA",
+      "segment": "Casual classic",
+      "window": "Jul 18-31 vs Aug 1-14, 2025",
+      "effect_pct": -3.221318512103477,
+      "ci_low_pct": -7.725382064584208,
+      "ci_high_pct": 1.502595189190492,
+      "p_value": 0.17809965642975778,
+      "n_days": 28
+    },
+    {
+      "area": "DC",
+      "segment": "Member e-bike",
+      "window": "Jul 18-31 vs Aug 1-6, 2025",
+      "effect_pct": -21.68211894559713,
+      "ci_low_pct": -26.492430566440362,
+      "ci_high_pct": -16.55702208470412,
+      "p_value": 4.128245606939979e-14,
+      "n_days": 20
+    },
+    {
+      "area": "DC",
+      "segment": "Casual e-bike",
+      "window": "Jul 18-31 vs Aug 1-6, 2025",
+      "effect_pct": -4.6248674271784695,
+      "ci_low_pct": -10.391493424006148,
+      "ci_high_pct": 1.5128614555017572,
+      "p_value": 0.13671920410190047,
+      "n_days": 20
+    },
+    {
+      "area": "DC",
+      "segment": "Casual classic",
+      "window": "Jul 18-31 vs Aug 1-6, 2025",
+      "effect_pct": -3.4209447751144317,
+      "ci_low_pct": -9.539518081635734,
+      "ci_high_pct": 3.111477081772329,
+      "p_value": 0.29722337582266467,
+      "n_days": 20
+    }
+  ],
+  "surge": [
+    {
+      "comparison": "DC vs MD + VA (trips not ending in DC)",
+      "segment": "All rides",
+      "effect_pct": 12.618530080966895,
+      "ci_low_pct": 9.13112582450404,
+      "ci_high_pct": 16.2173781473979,
+      "p_value": 1.3158610042662483e-13,
+      "n_days": 68,
+      "treated_trips_post_2025": 479138
+    },
+    {
+      "comparison": "DC vs MD + VA (trips not ending in DC)",
+      "segment": "Member classic",
+      "effect_pct": -4.669735781175555,
+      "ci_low_pct": -12.183391216490902,
+      "ci_high_pct": 3.486793693375567,
+      "p_value": 0.25356343166651674,
+      "n_days": 68,
+      "treated_trips_post_2025": 123262
+    },
+    {
+      "comparison": "DC vs MD (trips not ending in DC)",
+      "segment": "All rides",
+      "effect_pct": 24.461157201031703,
+      "ci_low_pct": 15.888714309349838,
+      "ci_high_pct": 33.667715136349145,
+      "p_value": 1.8551410364543173e-09,
+      "n_days": 68,
+      "treated_trips_post_2025": 479138
+    },
+    {
+      "comparison": "DC vs MD (trips not ending in DC)",
+      "segment": "Member classic",
+      "effect_pct": -19.244925194938123,
+      "ci_low_pct": -27.486018544979483,
+      "ci_high_pct": -10.067245296463712,
+      "p_value": 9.938927390768178e-05,
+      "n_days": 68,
+      "treated_trips_post_2025": 123262
+    }
+  ],
+  "price_changes": {
+    "Casual classic": {
+      "avg_minutes": 27.031765232974912,
+      "avg_fee_old": 2.376219560404807,
+      "avg_fee_new": 5.1286586812144215,
+      "price_change_pct": 115.83269352183585
+    },
+    "Casual e-bike": {
+      "avg_minutes": 15.281626547475872,
+      "avg_fee_old": 3.3659538853686124,
+      "avg_fee_new": 6.520559065860095,
+      "price_change_pct": 93.72098632141584
+    },
+    "Member classic": {
+      "avg_minutes": 12.551616856739729,
+      "avg_fee_old": 0.05222324822733278,
+      "avg_fee_new": 0.05222324822733278,
+      "price_change_pct": 0.0
+    },
+    "Member e-bike": {
+      "avg_minutes": 11.707413669321427,
+      "avg_fee_old": 1.2200081259256346,
+      "avg_fee_new": 1.830012188888452,
+      "price_change_pct": 50.0
+    }
+  },
+  "revenue": [
+    {
+      "segment": "Member e-bike",
+      "trips": 228897,
+      "counterfactual_trips": 309291.91577731306,
+      "revenue": 418884.29999999993,
+      "counterfactual_revenue": 380396.50716003584,
+      "ride_change_pct": -25.99321601253767,
+      "revenue_change": 38487.792839964095,
+      "revenue_change_pct": 10.117809211053563
+    },
+    {
+      "segment": "Casual e-bike",
+      "trips": 111418,
+      "counterfactual_trips": 115434.96503887388,
+      "revenue": 726507.65,
+      "counterfactual_revenue": 388017.9339304825,
+      "ride_change_pct": -3.4798512197072418,
+      "revenue_change": 338489.71606951754,
+      "revenue_change_pct": 87.23558538666967
+    },
+    {
+      "segment": "Casual classic",
+      "trips": 75888,
+      "counterfactual_trips": 78544.74969778238,
+      "revenue": 389203.6500000001,
+      "counterfactual_revenue": 186633.5524593402,
+      "ride_change_pct": -3.382466311249044,
+      "revenue_change": 202570.0975406599,
+      "revenue_change_pct": 108.53894965364903
+    },
+    {
+      "segment": "Member classic",
+      "trips": 148364,
+      "counterfactual_trips": 148364.0,
+      "revenue": 7748.05,
+      "counterfactual_revenue": 7748.05,
+      "ride_change_pct": 0.0,
+      "revenue_change": 0.0,
+      "revenue_change_pct": 0.0
+    },
+    {
+      "segment": "Total",
+      "trips": 564567,
+      "counterfactual_trips": 651635.6305139693,
+      "revenue": 1542343.6500000001,
+      "counterfactual_revenue": 962796.0435498586,
+      "ride_change_pct": -13.361551523095061,
+      "revenue_change": 579547.6064501415,
+      "revenue_change_pct": 60.194223930681275
+    }
+  ],
+  "elasticities": [
+    {
+      "elasticity_version": "2-week",
+      "area": "DC",
+      "segment": "Casual e-bike",
+      "elasticity": -0.07220931235014703
+    },
+    {
+      "elasticity_version": "2-week",
+      "area": "DC",
+      "segment": "Member e-bike",
+      "elasticity": -0.6027503679578263
+    },
+    {
+      "elasticity_version": "2-week",
+      "area": "MD + VA",
+      "segment": "Casual e-bike",
+      "elasticity": 0.02705952756357016
+    },
+    {
+      "elasticity_version": "2-week",
+      "area": "MD + VA",
+      "segment": "Member e-bike",
+      "elasticity": -1.5933384089392184
+    },
+    {
+      "elasticity_version": "4-week",
+      "area": "DC",
+      "segment": "Casual e-bike",
+      "elasticity": -0.42839623312806274
+    },
+    {
+      "elasticity_version": "4-week",
+      "area": "DC",
+      "segment": "Member e-bike",
+      "elasticity": -1.2048818602013502
+    },
+    {
+      "elasticity_version": "4-week",
+      "area": "MD + VA",
+      "segment": "Casual e-bike",
+      "elasticity": -0.24159444552215134
+    },
+    {
+      "elasticity_version": "4-week",
+      "area": "MD + VA",
+      "segment": "Member e-bike",
+      "elasticity": -2.0872596790626474
+    }
+  ],
+  "ride_length_md_va_member": {
+    "Classic": {
+      "pre": 14.660913922759212,
+      "post": 14.6645880714783
+    },
+    "E-bike": {
+      "pre": 15.767470655368744,
+      "post": 13.504202500988532
+    }
+  }
+}

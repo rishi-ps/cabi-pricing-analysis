@@ -1,0 +1,13 @@
+jurisdiction,segment,trips,counterfactual_trips,revenue,counterfactual_revenue
+DC,Member e-bike,201921,257822.35,362250.3,308358.96
+DC,Casual e-bike,90664,95060.42,572630.8,311633.85
+DC,Casual classic,61236,63405.05,305605.2,147746.73
+DC,Member classic,126819,126819.0,6097.5,6097.5
+MD,Member e-bike,5770,11009.02,13131.15,16702.61
+MD,Casual e-bike,7195,7063.45,50501.9,25284.21
+MD,Casual classic,2427,2507.78,16732.5,7435.01
+MD,Member classic,2597,2597.0,284.85,284.85
+VA,Member e-bike,21206,40460.54,43502.85,55334.94
+VA,Casual e-bike,13559,13311.1,103374.95,51099.87
+VA,Casual classic,12225,12631.91,66865.95,31451.81
+VA,Member classic,18948,18948.0,1365.7,1365.7

@@ -1,0 +1,6 @@
+segment,trips,counterfactual_trips,revenue,counterfactual_revenue,ride_change_pct,revenue_change,revenue_change_pct
+Member e-bike,228897,309291.92,418884.3,380396.51,-25.99,38487.79,10.12
+Casual e-bike,111418,115434.97,726507.65,388017.93,-3.48,338489.72,87.24
+Casual classic,75888,78544.75,389203.65,186633.55,-3.38,202570.1,108.54
+Member classic,148364,148364.0,7748.05,7748.05,0.0,0.0,0.0
+Total,564567,651635.63,1542343.65,962796.04,-13.36,579547.61,60.19

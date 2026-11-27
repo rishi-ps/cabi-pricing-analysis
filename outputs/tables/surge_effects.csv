@@ -1,0 +1,5 @@
+comparison,segment,effect_pct,ci_low_pct,ci_high_pct,p_value,n_days,treated_trips_post_2025
+DC vs MD + VA (trips not ending in DC),All rides,12.619,9.131,16.217,0.0,68,479138
+DC vs MD + VA (trips not ending in DC),Member classic,-4.67,-12.183,3.487,0.254,68,123262
+DC vs MD (trips not ending in DC),All rides,24.461,15.889,33.668,0.0,68,479138
+DC vs MD (trips not ending in DC),Member classic,-19.245,-27.486,-10.067,0.0,68,123262

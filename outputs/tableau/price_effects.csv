@@ -1,0 +1,13 @@
+area,segment,window,effect_pct,ci_low_pct,ci_high_pct,p_value,n_days
+MD,Member e-bike,"Jul 18-31 vs Aug 1-14, 2025",-58.79,-63.454,-53.531,0.0,28
+MD,Casual e-bike,"Jul 18-31 vs Aug 1-14, 2025",-21.211,-29.176,-12.349,0.0,28
+MD,Casual classic,"Jul 18-31 vs Aug 1-14, 2025",-0.222,-8.609,8.935,0.961,28
+VA,Member e-bike,"Jul 18-31 vs Aug 1-14, 2025",-44.648,-49.933,-38.805,0.0,28
+VA,Casual e-bike,"Jul 18-31 vs Aug 1-14, 2025",13.27,-1.022,29.626,0.07,28
+VA,Casual classic,"Jul 18-31 vs Aug 1-14, 2025",-4.5,-9.014,0.239,0.062,28
+MD + VA,Member e-bike,"Jul 18-31 vs Aug 1-14, 2025",-47.588,-52.015,-42.754,0.0,28
+MD + VA,Casual e-bike,"Jul 18-31 vs Aug 1-14, 2025",1.862,-9.352,14.464,0.757,28
+MD + VA,Casual classic,"Jul 18-31 vs Aug 1-14, 2025",-3.221,-7.725,1.503,0.178,28
+DC,Member e-bike,"Jul 18-31 vs Aug 1-6, 2025",-21.682,-26.492,-16.557,0.0,20
+DC,Casual e-bike,"Jul 18-31 vs Aug 1-6, 2025",-4.625,-10.391,1.513,0.137,20
+DC,Casual classic,"Jul 18-31 vs Aug 1-6, 2025",-3.421,-9.54,3.111,0.297,20
